@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Block Pop</title>
+<link rel="icon" href="assets/img/logo.webp">
+<link rel="preload" href="assets/img/bg.webp" as="image">
+<link rel="preload" href="assets/img/cabinet.webp" as="image">
+<link rel="preload" href="assets/img/cabinet_game.webp" as="image">
+<script>/* panel colour set (?tone=aqua|rose|lilac|cream) — set before blocks.js reads the colours */ try { const t = new URLSearchParams(location.search).get('tone') || localStorage.getItem('bpTone'); if (t) document.documentElement.dataset.tone = t; } catch (e) {}</script>
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="title-on">
+  <div id="bg" aria-hidden="true"></div>
+  <!-- result ribbon (Toy Catch / Phonics Run: swallowtails with rounded corners, a dark fold under each end of the band) and the
+       chubby result stars (Toy Catch's star shape: thick round-joined edge, a darker side, a puff of light, a gloss) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="rbTail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97aa6"/><stop offset=".22" stop-color="#ef5288"/><stop offset=".6" stop-color="#df396f"/><stop offset="1" stop-color="#c2255a"/></linearGradient>
+    <linearGradient id="rbFold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e1240"/><stop offset="1" stop-color="#b01d50"/></linearGradient>
+    <linearGradient id="rbTailB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62b6f8"/><stop offset=".22" stop-color="#3895eb"/><stop offset=".6" stop-color="#2374d6"/><stop offset="1" stop-color="#1859b6"/></linearGradient>
+    <linearGradient id="rbFoldB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c3780"/><stop offset="1" stop-color="#164c9f"/></linearGradient>
+    <linearGradient id="trayFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tray-1)"/><stop offset=".1" style="stop-color:var(--tray-2)"/><stop offset=".45" style="stop-color:var(--tray-3)"/><stop offset="1" style="stop-color:var(--tray-4)"/></linearGradient>
+    <path id="stShape" d="M50.00 12.00 L61.17 36.63 L88.04 39.64 L68.07 57.87 L73.51 84.36 L50.00 71.00 L26.49 84.36 L31.93 57.87 L11.96 39.64 L38.83 36.63Z"/>
+    <path id="stInner" d="M50.00 21.00 L58.52 40.27 L79.48 42.42 L63.79 56.48 L68.22 77.08 L50.00 66.50 L31.78 77.08 L36.21 56.48 L20.52 42.42 L41.48 40.27Z"/>
+    <linearGradient id="stFace" x1=".25" y1=".05" x2=".7" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".78" stop-color="#ffab12"/><stop offset="1" stop-color="#f08c05"/></linearGradient>
+    <linearGradient id="stPuff" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fffbd6" stop-opacity=".95"/><stop offset=".5" stop-color="#ffe46a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc21f" stop-opacity="0"/></linearGradient>
+    <linearGradient id="stEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e48a06"/><stop offset="1" stop-color="#b45f03"/></linearGradient>
+    <linearGradient id="stSlot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4ee"/><stop offset="1" stop-color="#e6f2f7"/></linearGradient>
+    <filter id="stInset" x="-20%" y="-20%" width="140%" height="140%">
+      <feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+      <feGaussianBlur stdDeviation="2.4"/><feOffset dy="3.2" result="dk"/>
+      <feFlood flood-color="#1d5a9a" flood-opacity=".35"/><feComposite in2="dk" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="shade"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge>
+    </filter>
+  </defs></svg>
+
+  <!-- top bar: brand pill (game) · system buttons (title: language, sound, key / game: pause, sound, key) -->
+  <img id="brand" src="assets/img/logo.webp" alt="Block Pop">
+  <button id="btnKey" class="jelly mint" aria-label="발음 인식 서버 키"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.6"/><path d="M11.6 12H20.5M17.6 12v3.2M20.5 12v2.4"/></svg><i class="dot" aria-hidden="true"></i></button>
+  <div id="sysbar">
+    <button id="btnLang" class="lang" aria-label="Voice language: English or Korean" aria-pressed="true">
+      <span class="knob"></span><span class="flag" data-l="en"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="flag-en"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#flag-en)"><rect width="24" height="24" fill="#fff"/><rect y="0" width="24" height="1.85" fill="#b22234"/><rect y="3.69" width="24" height="1.85" fill="#b22234"/><rect y="7.38" width="24" height="1.85" fill="#b22234"/><rect y="11.08" width="24" height="1.85" fill="#b22234"/><rect y="14.77" width="24" height="1.85" fill="#b22234"/><rect y="18.46" width="24" height="1.85" fill="#b22234"/><rect y="22.15" width="24" height="1.85" fill="#b22234"/><rect width="12" height="12.92" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.8" r=".7"/><circle cx="4.5" cy="1.8" r=".7"/><circle cx="7.4" cy="1.8" r=".7"/><circle cx="10.3" cy="1.8" r=".7"/><circle cx="3.05" cy="3.7" r=".7"/><circle cx="5.95" cy="3.7" r=".7"/><circle cx="8.85" cy="3.7" r=".7"/><circle cx="1.6" cy="5.6" r=".7"/><circle cx="4.5" cy="5.6" r=".7"/><circle cx="7.4" cy="5.6" r=".7"/><circle cx="10.3" cy="5.6" r=".7"/><circle cx="3.05" cy="7.5" r=".7"/><circle cx="5.95" cy="7.5" r=".7"/><circle cx="8.85" cy="7.5" r=".7"/><circle cx="1.6" cy="9.4" r=".7"/><circle cx="4.5" cy="9.4" r=".7"/><circle cx="7.4" cy="9.4" r=".7"/><circle cx="10.3" cy="9.4" r=".7"/><circle cx="3.05" cy="11.3" r=".7"/><circle cx="5.95" cy="11.3" r=".7"/><circle cx="8.85" cy="11.3" r=".7"/></g></g></svg></span><span class="flag" data-l="ko"><svg viewBox="-12 -12 24 24" aria-hidden="true"><defs><clipPath id="flag-ko"><circle r="12"/></clipPath></defs><g clip-path="url(#flag-ko)"><rect x="-18" y="-12" width="36" height="24" fill="#fff"/><g transform="rotate(33.69)"><path d="M-6 0a6 6 0 0 1 12 0 3 3 0 0 0-6 0 3 3 0 0 1-6 0z" fill="#cd2e3a"/><path d="M-6 0a6 6 0 0 0 12 0 3 3 0 0 0-6 0 3 3 0 0 1-6 0z" fill="#0047a0"/></g><g fill="#151515"><g transform="rotate(33.69) translate(-10.2 0)"><rect x="-1.55" y="-2.8" width=".9" height="5.6"/><rect x="-.15" y="-2.8" width=".9" height="5.6"/><rect x="1.25" y="-2.8" width=".9" height="5.6"/></g><g transform="rotate(33.69) translate(10.2 0)"><rect x="-2.2" y="-2.8" width=".9" height="2.5"/><rect x="-2.2" y=".3" width=".9" height="2.5"/><rect x="-.75" y="-2.8" width=".9" height="2.5"/><rect x="-.75" y=".3" width=".9" height="2.5"/><rect x=".7" y="-2.8" width=".9" height="2.5"/><rect x=".7" y=".3" width=".9" height="2.5"/></g><g transform="rotate(-33.69) translate(10.2 0)"><rect x="-2.2" y="-2.8" width=".9" height="2.5"/><rect x="-2.2" y=".3" width=".9" height="2.5"/><rect x="-.75" y="-2.8" width=".9" height="5.6"/><rect x=".7" y="-2.8" width=".9" height="2.5"/><rect x=".7" y=".3" width=".9" height="2.5"/></g><g transform="rotate(-33.69) translate(-10.2 0)"><rect x="-1.55" y="-2.8" width=".9" height="5.6"/><rect x="-.15" y="-2.8" width=".9" height="2.5"/><rect x="-.15" y=".3" width=".9" height="2.5"/><rect x="1.25" y="-2.8" width=".9" height="5.6"/></g></g></g></svg></span>
+    </button>
+    <div class="pill sys">
+      <button id="btnPause" class="jelly blue" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.6" height="13" rx="1.6"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.6"/></svg></button>
+      <button id="btnSound" class="jelly teal" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5v5h3.6L12 18.6V5.4L7.6 9.5z"/><path class="on" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M17.9 6.2a8 8 0 0 1 0 11.6"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+      <button id="btnExit" class="jelly purple" aria-label="Exit"><svg viewBox="0 0 24 24"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9"/></svg></button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <!-- ── title ── -->
+    <section id="title" aria-label="Block Pop">
+      <img id="logo" src="assets/img/logo.webp" alt="Block Pop">
+      <canvas id="titleBlocks" aria-hidden="true"></canvas>
+      <canvas id="fxBack" aria-hidden="true"></canvas>   <!-- (particles behind the logo: its clouds) -->
+      <canvas id="fx3d" aria-hidden="true"></canvas>   <!-- (the logo burst = Word Mashup's 3D particles, js/mashup3d.js) -->
+      <button id="btnStart" aria-label="Start"><img src="assets/img/start.webp" alt=""></button>
+    </section>
+
+    <!-- the game cabinet (tools/build_game_cabinet.py): every game panel sits inside its front panel -->
+    <img id="gameCab" src="assets/img/cabinet_game.webp" alt="" aria-hidden="true">
+    <!-- ── game ── -->
+    <section id="game" aria-label="Game">
+      <!-- NEXT = Phonics Puzzle's PIECES tray: the tab and the body are one outline, lit from the top; the blocks sit in a sunken well.
+           (HOLD was here — removed: user 2026-12-16 "hold 빼도 될듯한데"; the SWAP item does that job) -->
+      <!-- the marquee HUD (user 2026-12-16 "level만 왼쪽에 두고 점수랑 획득 단어는 우측으로 보내주고 각 타이틀 앞에 어울리는 아이콘"):
+           LEVEL left of the logo, SCORE + WORDS right of it; a flag, a star, a speech bubble in front of the titles
+           (the user's own icons, tools/cut_hud_icons.py) -->
+      <div id="statsL" class="stats">
+        <div class="stat"><img class="sic" src="assets/img/hud_flag.webp" alt=""><span class="lbl">LEVEL</span><span id="vLevel" class="val">1</span></div>
+      </div>
+      <div id="statsR" class="stats">
+        <div class="stat"><img class="sic" src="assets/img/hud_star.webp" alt=""><span class="lbl">SCORE</span><span id="vScore" class="val">0</span></div>
+        <div class="stat"><img class="sic" src="assets/img/hud_bubble.webp" alt=""><span class="lbl">WORDS</span><span id="vWords" class="val"><span id="vWordsN">0</span><small>/<span id="vWordsG">4</span></small></span></div>
+      </div>
+      <!-- ITEMS (left, a list box shaped like NEXT — user 2026-12-16 "기존에 왼쪽에 아이템들 나오는게 나은데 … 리스트 박스로 쌓아놓고
+           아이템 갯수 다른것도 좀 더 넣어서"): one row each = the jelly icon + how many. Earned by saying a word right, in turn:
+           BOMB (a 3x3 hole) · SWAP (falling piece <-> first NEXT) · SLOW (10 s slower) · BROOM (sweeps the bottom row) · ONE (a 1-cell block) -->
+      <div id="items" class="panel tray">
+        <svg class="tray-shape" viewBox="0 0 17 74.4" preserveAspectRatio="none" aria-hidden="true"><path d="M5.2 0H11.8A2.6 2.6 0 0 1 14.4 2.6V3.6A1.6 1.6 0 0 0 16 5.2A1 1 0 0 1 17 6.2V71.2A3.2 3.2 0 0 1 13.8 74.4H3.2A3.2 3.2 0 0 1 0 71.2V6.2A1 1 0 0 1 1 5.2A1.6 1.6 0 0 0 2.6 3.6V2.6A2.6 2.6 0 0 1 5.2 0Z" fill="url(#trayFill)"/></svg>
+        <h3 class="tray-tab">ITEMS</h3>
+        <div class="tray-well">
+          <button class="irow" id="itemBomb" data-item="bomb" aria-label="bomb x0"><span class="item"><svg viewBox="0 0 24 24"><circle class="fill" cx="10.4" cy="14.2" r="7.2"/><rect class="fill" x="13.3" y="6.6" width="4" height="3.4" rx=".8" transform="rotate(45 15.3 8.3)"/><path d="M16.9 6.7c.4-1.7 1.6-2.7 3.1-2.6"/><path class="spark" d="M20.6 1.6l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/><ellipse class="shine" cx="7.6" cy="11.4" rx="2" ry="1.1" transform="rotate(-40 7.6 11.4)"/></svg></span><b class="cnt">0</b></button>
+          <button class="irow" id="itemSwap" data-item="swap" aria-label="swap x0"><span class="item"><svg viewBox="0 0 24 24"><rect class="fill" x="2.6" y="2.6" width="7.4" height="7.4" rx="1.8"/><rect class="fill" x="14" y="14" width="7.4" height="7.4" rx="1.8"/><path d="M13.6 5.2c3.6 0 5.8 2 5.8 5.6M17.2 8.6l2.2 2.4 2.2-2.4"/><path d="M10.4 18.8c-3.6 0-5.8-2-5.8-5.6M6.8 15.4l-2.2-2.4-2.2 2.4"/></svg></span><b class="cnt">0</b></button>
+          <button class="irow" id="itemSlow" data-item="slow" aria-label="slow x0"><span class="item"><svg viewBox="0 0 24 24"><path d="M6 15.4v2.8M14.6 15.4v2.8M17.6 13.4h2"/><path d="M3.2 15 1.4 16.2"/><path class="fill" d="M2.8 15.6c0-5 3.6-8.4 8-8.4s8 3.4 8 8.4z"/><circle class="fill" cx="20.4" cy="12.6" r="2.6"/><circle class="eye" cx="21.2" cy="11.9" r=".7"/></svg></span><b class="cnt">0</b></button>
+          <button class="irow" id="itemBroom" data-item="broom" aria-label="broom x0"><span class="item"><svg viewBox="0 0 24 24"><g transform="translate(0 -1) rotate(32 12 13)"><path d="M12 2.4v5.6"/><rect class="fill" x="9.2" y="7.4" width="5.6" height="3" rx="1"/><path class="fill" d="M8.4 11.9H15.6L19.2 20.2l-1.8 1.2-1.8-1.2-1.8 1.2-1.8-1.2-1.8 1.2-1.8-1.2-1.8 1.2-1.8-1.2L8.4 11.9Z"/></g><circle class="fill" cx="2.6" cy="19.8" r="1.1"/><circle class="fill" cx="5.6" cy="22.4" r=".85"/></svg></span><b class="cnt">0</b></button>
+          <button class="irow" id="itemMono" data-item="mono" aria-label="mono x0"><span class="item"><svg viewBox="0 0 24 24"><rect class="fill" x="9.3" y="2.4" width="5.4" height="5.4" rx="1.3"/><path d="M12 10v2.6M10.2 11.2l1.8 1.8 1.8-1.8"/><rect class="fill" x="1.8" y="15.2" width="5.4" height="5.4" rx="1.3"/><rect class="fill" x="16.8" y="15.2" width="5.4" height="5.4" rx="1.3"/><rect class="hole" x="9.3" y="15.2" width="5.4" height="5.4" rx="1.3"/></svg></span><b class="cnt">0</b></button>
+        </div>
+      </div>
+      <div id="frame">
+        <canvas id="board"></canvas>
+        <div id="pops" aria-hidden="true"></div>
+      </div>
+      <div id="next" class="panel tray">
+        <svg class="tray-shape" viewBox="0 0 21.9 51.2" preserveAspectRatio="none" aria-hidden="true"><path d="M6.05 0H15.85A2.6 2.6 0 0 1 18.45 2.6V3.2A2 2 0 0 0 20.45 5.2H18.7A3.2 3.2 0 0 1 21.9 8.4V48A3.2 3.2 0 0 1 18.7 51.2H3.2A3.2 3.2 0 0 1 0 48V8.4A3.2 3.2 0 0 1 3.2 5.2H1.45A2 2 0 0 0 3.45 3.2V2.6A2.6 2.6 0 0 1 6.05 0Z" fill="url(#trayFill)"/></svg>
+        <h3 class="tray-tab">NEXT</h3>
+        <div class="tray-well">
+          <div class="slot"><canvas></canvas></div>
+          <div class="slot"><canvas></canvas></div>
+          <div class="slot"><canvas></canvas></div>
+        </div>
+      </div>
+      <!-- one controller (user 2026-12-16: "4개 버튼 한곳에 모아서 모양변형이랑 위치랑 밑으로 내리는거 다 같이 인지되게"):
+           turn on top, move left / right at the sides, drop at the bottom — on one round aqua plate -->
+      <div id="pad" class="pad" role="group" aria-label="Controls">
+        <button class="key" data-k="turn" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M20.6 12a8.6 8.6 0 1 1-2.52-6.08"/><path d="M20.8 3.2v5h-5"/><g class="fill"><rect x="8.10" y="10.40" width="2.3" height="2.3" rx=".6"/><rect x="10.85" y="10.40" width="2.3" height="2.3" rx=".6"/><rect x="13.60" y="10.40" width="2.3" height="2.3" rx=".6"/><rect x="10.85" y="13.15" width="2.3" height="2.3" rx=".6"/></g></svg></button>
+        <button class="key" data-k="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button class="key" data-k="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+        <button class="key" data-k="drop" aria-label="Drop"><svg viewBox="0 0 24 24"><path d="M5.5 9l6.5 6.5L18.5 9"/></svg></button>
+      </div>
+
+      <!-- the word card: a popped picture grows here, the child says the word -->
+      <div id="card" aria-live="polite">
+        <div class="card-in">
+          <img id="cardImg" alt="">
+          <div id="cardWord" class="word"></div>
+          <div class="card-btns">
+            <button id="btnMic" class="mic" aria-label="Say it"><svg viewBox="0 0 24 24"><rect class="fill" x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+            <button id="btnJump" class="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><g transform="translate(12 12.2) scale(1.12) translate(-12 -12)"><circle cx="15.4" cy="4.1" r="2.45"/><path d="M14.1 7.1 11.2 12"/><path d="M13.6 8.3 18.3 6.2"/><path d="M13.6 8.3 9.3 6.5"/><path d="M11.2 12 14.8 13.5 13 16.5"/><path d="M11.2 12 8 14.3 5 12.9"/><path d="M7.8 20.9h9.8"/></g></svg></button>
+          </div>
+        </div>
+      </div>
+      <button id="btnSkip" aria-label="Skip"><span>SKIP</span></button>   <!-- (word only: user 2026-12-16 ">>도 빼줘") -->
+    </section>
+
+
+    <!-- result -->
+    <div id="result" role="dialog" aria-label="Result">
+      <div class="res-in panel">
+        <div class="ribbon"><i class="rb-tail l"><svg viewBox="0 0 95 130" preserveAspectRatio="none" aria-hidden="true"><path d="M95 32 L5 32 L31 77 L5 122 L95 122 Z" fill="url(#rbTail)" stroke="url(#rbTail)" stroke-width="8" stroke-linejoin="round"/><path d="M75 96 L95 96 L95 123 L75 99.5 Z" fill="url(#rbFold)"/></svg></i><i class="rb-tail r"><svg viewBox="0 0 95 130" preserveAspectRatio="none" aria-hidden="true"><path d="M95 32 L5 32 L31 77 L5 122 L95 122 Z" fill="url(#rbTail)" stroke="url(#rbTail)" stroke-width="8" stroke-linejoin="round"/><path d="M75 96 L95 96 L95 123 L75 99.5 Z" fill="url(#rbFold)"/></svg></i><span class="rb-band" id="resTitle">LEVEL CLEAR!</span></div>
+        <div class="res-stars"><i></i><i></i><i></i></div>
+        <div id="resPics"></div>
+        <div class="res-score"><span class="lbl">SCORE</span><span id="resScore" class="val">0</span></div>
+        <div class="res-btns">
+          <button id="btnHome" class="round-btn ghost" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 10v9h11v-9"/></svg></button>
+          <button id="btnNext" class="pill-btn mint" aria-label="Next"><span>NEXT</span><svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- pause -->
+    <div id="paused" role="dialog" aria-label="Paused">
+      <div class="res-in panel">
+        <div class="ribbon blue"><i class="rb-tail l"><svg viewBox="0 0 95 130" preserveAspectRatio="none" aria-hidden="true"><path d="M95 32 L5 32 L31 77 L5 122 L95 122 Z" fill="url(#rbTailB)" stroke="url(#rbTailB)" stroke-width="8" stroke-linejoin="round"/><path d="M75 96 L95 96 L95 123 L75 99.5 Z" fill="url(#rbFoldB)"/></svg></i><i class="rb-tail r"><svg viewBox="0 0 95 130" preserveAspectRatio="none" aria-hidden="true"><path d="M95 32 L5 32 L31 77 L5 122 L95 122 Z" fill="url(#rbTailB)" stroke="url(#rbTailB)" stroke-width="8" stroke-linejoin="round"/><path d="M75 96 L95 96 L95 123 L75 99.5 Z" fill="url(#rbFoldB)"/></svg></i><span class="rb-band">PAUSED</span></div>
+        <div class="res-btns">
+          <button id="btnQuit" class="round-btn ghost" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 10v9h11v-9"/></svg></button>
+          <button id="btnResume" class="pill-btn mint" aria-label="Resume"><svg viewBox="0 0 24 24"><path class="fill" d="M8 5.6v12.8a1 1 0 0 0 1.5.9l10-6.4a1 1 0 0 0 0-1.8l-10-6.4A1 1 0 0 0 8 5.6z"/></svg><span>PLAY</span></button>
+        </div>
+      </div>
+    </div>
+
+    <img id="hand" src="assets/img/hand.webp" alt="" aria-hidden="true">
+    <div id="banner" aria-hidden="true"></div>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+
+<script src="js/phonics-api.js"></script>
+<script src="js/phonics-progress.js"></script>
+<script src="js/words.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/bgm-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mic.js"></script>
+<script src="js/stt.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/cabinet.js"></script>
+<script src="js/tetris.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/game.js"></script>
+<script type="module" src="js/mashup3d.js"></script>   <!-- (three.js r180 in js/vendor; without it the 2D logo pop runs) -->
+</body>
+</html>

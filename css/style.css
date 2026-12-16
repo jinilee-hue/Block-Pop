@@ -1,0 +1,424 @@
+/* Block Pop — layout + look after the user's two mock-ups (design/ref_intro.png, design/ref_game.png).
+ * One unit u = min(1vh, 1/150 of the width): the play area (#stage, 150u x 100u) is centred; the brand pill and the system
+ * buttons sit at the window's corners (phonics top bar: buttons 7.6u, 3u from the edges). */
+:root {
+  --blk-pink: #f5a3bb; --blk-pink-lt: #ffd0dd; --blk-pink-dk: #d97693;
+  --blk-yellow: #f9d977; --blk-yellow-lt: #fff1b8; --blk-yellow-dk: #dcb04a;
+  --blk-mint: #82d9c6; --blk-mint-lt: #c2f2e6; --blk-mint-dk: #4fb29d;
+  --blk-blue: #8fc5f0; --blk-blue-lt: #c9e6fc; --blk-blue-dk: #5d9bd2;
+  --blk-purple: #bba4ec; --blk-purple-lt: #ddd0fa; --blk-purple-dk: #8f77ca;
+  --blk-peach: #f7b394; --blk-peach-lt: #ffd9c8; --blk-peach-dk: #d9865f;
+  --blk-green: #96da92; --blk-green-lt: #cbf1c6; --blk-green-dk: #61b563;
+  --blk-pic: #f8f9fd; --blk-pic-lt: #ffffff; --blk-pic-dk: #f2b9cb;
+  --blk-stone: #d8d4e6; --blk-stone-lt: #eeebf6; --blk-stone-dk: #aaa4c0;
+  --blk-gloss: #ffffff;
+  --slot: #e3f4f7; --slot-lt: #f2fbfc; --slot-line: #c4e5eb;
+  /* Ring Ding Dong's board (user 2026-12-16: "링딩동의 파란색 판"): matte aqua plate, a thick rim + side, white paper wells */
+  --aq: #a7dce4; --aq-lt: #c7edf3; --aq-dk: #8cc9d6; --aq-side: #63a4b3; --aq-felt: #c4e5eb;
+  --tray-1: #c9eef4; --tray-2: #b3e3ea; --tray-3: #a3d9e2; --tray-4: #84c2cf; --well-1: #9dd2dc; --well-2: #bfe6ec; --tray-ink: #fff8e6; --tray-ink-shadow: #4f97a6;
+  /* (were cream #fff8ec / #fdf0dc / #f0dfc3 — user 2026-12-16: every surface plain white, only a faint cool edge for depth) */
+  --cream: #ffffff; --cream-2: #eef0f6; --cream-edge: #e2e5ee;
+  --panel-lip: #eef0f6; --panel-line: #f0f2f7;   /* game panels are plain white (user 2026-12-16): only a faint cool lip for depth */
+  --ink: #5d6a9c; --ink-soft: #8a93b8; --label: #ef8fa6; --value: #6aa7e0;
+  --pink: #ff6fa0; --pink-2: #ff9dbd; --mint: #5fd6b5; --mint-2: #8fe9cf; --mint-dk: #2fa888;
+  --teal: #4fcfc8; --teal-dk: #2aa7a2; --blue: #6fb2f2; --blue-dk: #3d86d1; --purple: #a98ce9; --purple-dk: #7d62c8;
+  --gold: #ffd34d; --gold-dk: #e7a91d; --white: #ffffff;
+  --shadow: rgba(150, 110, 140, .28); --shadow-soft: rgba(150, 110, 140, .16);
+  --fx-pink: #ff8fb8; --fx-yellow: #ffd84f; --fx-cyan: #7fd9ff; --fx-green: #8be3a8; --fx-orange: #ffb27a; --fx-purple: #bf9bff;
+  --puff-lt: #fbfaff; --puff-shade: #e4def0;   /* the intro video's cotton-cloud puffs */
+  --fx-gold: #ffe27a; --fx-white: #fffbe8; --spark-core: #fffbe0; --spark-soft: #ffe58a; --spark-amber: #ffc94d;
+  --c1: #f37ea0; --c2: #f4c64a; --c3: #4fc9a9; --c4: #64aee8; --c5: #a98ce9; --c6: #f59a74;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cream); }
+body { font-family: 'Baloo 2', 'Jua', system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+svg { display: block; }
+#app { position: fixed; inset: 0; --u: min(1vh, calc(100vw / 150)); overflow: hidden;
+  /* top bar = the phonics games' common one (Toy Catch, 2026-11-20): its own unit tu = min(1vh, 100vw / 177.78), buttons
+     7.6 tu, 3 tu from the top / side, 0.17 of a button apart, no box around them */
+  --tu: min(1vh, calc(100vw / 177.78)); --hb: calc(7.6 * var(--tu)); }
+#bg { position: absolute; inset: -2%; background: url(../assets/img/bg.webp) center / cover no-repeat; transform: translate(calc(var(--px, 0) * -1px), calc(var(--py, 0) * -1px)); transition: transform .6s ease-out, filter .5s; }
+#app.game-on #bg { filter: saturate(.92) brightness(1.02); }
+#stage { position: absolute; left: 50%; top: 50%; width: calc(150 * var(--u)); height: calc(100 * var(--u)); transform: translate(-50%, -50%); }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+#fxBack, #fx3d { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }   /* (under #logo z 2; js/fx.js moves it to cover the window) */
+
+/* ── top bar (phonics common: Toy Catch's jelly buttons + language toggle; colours per game) ── */
+.pill { background: linear-gradient(var(--white), var(--cream)); border-radius: 999px; box-shadow: 0 calc(.06 * var(--hb)) calc(.15 * var(--hb)) var(--shadow-soft), inset 0 calc(-.04 * var(--hb)) 0 var(--cream-2); }
+#sysbar { position: absolute; top: calc(3 * var(--tu)); right: calc(3 * var(--tu)); display: flex; gap: calc(.17 * var(--hb)); align-items: center; z-index: 30; }
+.sys { display: contents; }
+.jelly { --e: calc(.09 * var(--hb)); --c: var(--blue); --d: var(--blue-dk);
+  position: relative; width: var(--hb); height: var(--hb); border-radius: 50%; display: grid; place-items: center;
+  translate: 0 calc(-.5 * var(--e)); transition: translate .08s, box-shadow .08s;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 46%), linear-gradient(var(--c), var(--d));
+  box-shadow: inset 0 0 calc(.07 * var(--hb)) var(--d), 0 var(--e) 0 0 var(--d), 0 calc(var(--e) + .06 * var(--hb)) calc(.15 * var(--hb)) var(--shadow); }
+.jelly:active { --e: calc(.03 * var(--hb)); translate: 0 calc(.2 * var(--e)); }
+.jelly::before { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.jelly::after { content: ''; position: absolute; inset: calc(-.08 * var(--hb)); border-radius: 50%; }   /* (a slightly bigger tap area) */
+.jelly svg { width: 54%; height: 54%; fill: none; stroke: var(--white); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(.03 * var(--hb)) 0 var(--d)); }
+.jelly svg .fill, #btnPause svg rect { fill: var(--white); stroke: none; }
+.jelly.blue { --c: var(--blue); --d: var(--blue-dk); }
+.jelly.teal { --c: var(--teal); --d: var(--teal-dk); }
+.jelly.purple { --c: var(--purple); --d: var(--purple-dk); }
+.jelly.mint { --c: var(--mint); --d: var(--mint-dk); }
+#btnSound .off { display: none; }
+#app.muted #btnSound .on { display: none; }
+#app.muted #btnSound .off { display: block; }
+#app.muted #btnSound { --c: var(--blk-stone); --d: var(--blk-stone-dk); }
+#btnKey { position: absolute; top: calc(3 * var(--tu)); left: calc(3 * var(--tu)); z-index: 30; }
+#app.game-on #btnKey { display: none; }
+#btnKey .dot { position: absolute; right: 2%; bottom: 4%; width: 26%; height: 26%; border-radius: 50%; border: calc(.04 * var(--hb)) solid var(--white); background: var(--ink-soft); display: none; }
+#btnKey.api-on .dot { display: block; background: var(--mint); }
+#btnKey.api-dev .dot { display: block; background: var(--gold); }
+#btnPause, #app.game-on #btnLang { display: none; }   /* (no pause button in the game either: user 2026-12-16 "게임화면에 정지버튼은 빼줘" — P / Esc and leaving the tab still pause) */
+
+/* language toggle (phonics common = Toy Catch's: a pill with a side, an inset groove, a white knob, the other flag small
+   and dim; the title screen only) */
+.lang { --e: calc(.09 * var(--hb)); position: relative; display: flex; align-items: center; gap: calc(.03 * var(--hb)); height: var(--hb); padding: 0 calc(.08 * var(--hb)); border-radius: 999px; translate: 0 calc(-.5 * var(--e));
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.9) 0 40%, rgba(255,255,255,0) 52%), linear-gradient(var(--white), var(--cream-2));
+  box-shadow: inset 0 0 calc(.05 * var(--hb)) var(--cream-edge), 0 var(--e) 0 0 var(--cream-edge), 0 calc(var(--e) + .06 * var(--hb)) calc(.15 * var(--hb)) var(--shadow); }
+.lang::before { content: ''; position: absolute; inset: calc(.07 * var(--hb)); border-radius: 999px; pointer-events: none; background: linear-gradient(var(--cream-edge), var(--cream-2)); box-shadow: inset 0 calc(.05 * var(--hb)) calc(.08 * var(--hb)) var(--shadow); }
+.lang .knob { position: absolute; top: calc(.1 * var(--hb)); left: calc(.1 * var(--hb)); width: calc(.8 * var(--hb)); height: calc(.8 * var(--hb)); border-radius: 50%; background: var(--white); box-shadow: 0 calc(.03 * var(--hb)) calc(.07 * var(--hb)) var(--shadow); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.lang[data-l="ko"] .knob { transform: translateX(calc(.87 * var(--hb))); }
+.lang .flag { position: relative; z-index: 1; display: grid; place-items: center; width: calc(.84 * var(--hb)); height: calc(.84 * var(--hb)); }
+.lang .flag svg { width: 86%; height: 86%; border-radius: 50%; transition: transform .25s, opacity .25s, filter .25s; }
+.lang .flag:not(.on) svg { transform: scale(.68); opacity: .6; filter: grayscale(.3); }
+.lang:active { transform: scale(.96); }
+
+/* brand pill (game screen, top left): the top bar's height, 3 tu in from the corner */
+/* the game screen's top left = the logo (user 2026-12-16: "게임화면에 왼쪽에는 로고가 들어가게"), 3 tu in from the corner */
+#brand { position: absolute; top: calc(.4 * var(--tu));   /* (1.2 → .4: clear of the result ribbon — user 2026-12-16 "로고도 조금만 올리고 팝업도 조금만 내리자") */ left: 50%; translate: -50% 0; height: calc(14.5 * var(--tu));   /* (top centre, bigger: user "로고 가운데 오게하고 키워줘"; on the marquee, clear of the board) */ z-index: 30; filter: drop-shadow(0 calc(.5 * var(--tu)) calc(.8 * var(--tu)) var(--shadow)); }
+.brand-txt b, .rainbow b { font-weight: 800; }
+.c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); } .c5 { color: var(--c5); } .c6 { color: var(--c6); }
+#app.title-on #brand { display: none; }
+
+/* screens */
+#title, #game { position: absolute; inset: 0; }
+#app:not(.title-on) #title { display: none; }
+#app:not(.game-on) #game { display: none; }
+
+/* ── title ── */
+#logo { position: absolute; left: 50%; top: calc(5.6 * var(--u)); width: calc(78 * var(--u)); z-index: 2;   /* (66 → 78 u wide round the same middle: user "로고 크기 좀더 키워줘") */   /* (1.5 → 4.5 → 8.5 u: user "인트로 로고 좀더 내려줘", "더 내려") */ transform: translateX(-50%); filter: drop-shadow(0 calc(.8 * var(--u)) calc(1.2 * var(--u)) var(--shadow)); }
+#logo.wait { opacity: 0; transform: translateX(-50%) scale(.2); }
+#logo.pop { animation: logoPop .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes logoPop { 0% { transform: translateX(-50%) scale(.2); opacity: 0; } 35% { opacity: 1; } 60% { transform: translateX(-50%) scale(1.12); } 80% { transform: translateX(-50%) scale(.97); } 100% { transform: translateX(-50%) scale(1); } }
+#logo.float { animation: logoFloat 3.6s ease-in-out infinite; }
+#logo.leave { animation: logoLeave .55s ease-in both; }
+@keyframes logoDrop { 0% { transform: translate(-50%, -60%) scale(.7); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, 0) scale(1); } }
+@keyframes logoFloat { 0%, 100% { transform: translate(-50%, 0) rotate(-.6deg); } 50% { transform: translate(-50%, calc(-1.1 * var(--u))) rotate(.6deg); } }
+@keyframes logoLeave { to { transform: translate(-50%, -40%) scale(.85); opacity: 0; } }
+#titleBlocks { position: absolute; left: calc(39 * var(--u)); top: calc(4 * var(--u)); width: calc(72 * var(--u)); height: calc(126 * var(--u)); }
+#btnStart { position: absolute; left: 50%; top: calc(82 * var(--u)); z-index: 2; width: calc(40 * var(--u)); transform: translateX(-50%); border-radius: 999px; line-height: 0; }
+#btnStart img { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(.8 * var(--u)) calc(1 * var(--u)) var(--shadow)); pointer-events: none; }
+#btnStart:not(.in) { opacity: 0; transform: translateX(-50%) scale(.3); pointer-events: none; }
+#btnStart.in { animation: startIn .55s cubic-bezier(.2, 1.6, .4, 1) both, startPulse 1.6s ease-in-out .7s infinite; }
+@keyframes startIn { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 60% { transform: translateX(-50%) scale(1.12); opacity: 1; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+#btnStart:active { scale: .96; }
+#btnStart.in.hit { animation: startHit .35s ease-out; }
+@keyframes startPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.045); } }
+@keyframes startHit { 50% { transform: translateX(-50%) scale(.92); } }
+#app.leaving #btnStart, #app.leaving #titleBlocks { transition: opacity .4s, transform .4s; opacity: 0; }
+
+/* ── game ── */
+.panel { position: absolute; background: linear-gradient(var(--white), var(--cream)); border-radius: calc(3.4 * var(--u));
+  box-shadow: 0 0 0 calc(.6 * var(--u)) var(--cream), 0 calc(1 * var(--u)) calc(2.4 * var(--u)) var(--shadow), inset 0 calc(-.5 * var(--u)) 0 var(--cream-2); }
+/* (flat faces — no shading on the plates or the wells: user 2026-12-16 "틀 박스에 면 그림자는 빼줘"; the side + the drop shadow stay) */
+#game .panel, #frame { background: var(--aq); box-shadow: 0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) var(--shadow); }   /* (no darker blue side under them: user 2026-12-16 "하늘색 박스들 밑에 더 진한 파란색 그림자 빼") */
+.panel h3 b { -webkit-text-stroke: calc(.8 * var(--u)) var(--white); paint-order: stroke fill; }
+/* white paper wells on the aqua plates (Ring Ding Dong: white cards on the aqua table) */
+#stats::before { content: ''; position: absolute; inset: calc(1.5 * var(--u)); border-radius: calc(2.4 * var(--u)); background: var(--white); }
+.stat { position: relative; }
+#holdCv { background: var(--white); border-radius: calc(2.2 * var(--u)); }
+#frame::before { content: ''; position: absolute; left: calc(2.5 * var(--u)); top: calc(2.7 * var(--u)); width: calc(91.4 * var(--u)); height: calc(69 * var(--u)); border-radius: calc(2.4 * var(--u));
+  background: var(--aq-felt); }
+.panel h3 { margin: 0; text-align: center; font-size: calc(4.4 * var(--u)); line-height: 1; padding-top: calc(2.3 * var(--u)); letter-spacing: .04em; }
+#hold { left: calc(9.6 * var(--u)); top: calc(21.9 * var(--u)); width: calc(21.9 * var(--u)); height: calc(21.3 * var(--u)); cursor: pointer; }
+#hold canvas { position: absolute; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.5 * var(--u)); width: calc(17.9 * var(--u)); height: calc(12 * var(--u)); }
+#hold.used canvas { opacity: .45; }
+#hold.flash { animation: panelBump .35s ease-out; }
+@keyframes panelBump { 40% { transform: scale(1.05); } }
+#stats { left: calc(4.1 * var(--u)); top: calc(18.95 * var(--u));   /* (top line = the board's and the NEXT tab's: user "상단 그리드 맞춰") */   /* (moved up into HOLD's place: user "점수 올리고") */ width: calc(20 * var(--u)); height: calc(35.6 * var(--u)); display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(1 * var(--u)) calc(2.2 * var(--u)); }
+.stat { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.stat + .stat { border-top: calc(.3 * var(--u)) solid var(--panel-line); padding-top: calc(1.4 * var(--u)); }
+.lbl { font-weight: 800; font-size: calc(3 * var(--u)); color: var(--label); letter-spacing: .05em; }
+.val { font-weight: 800; font-size: calc(4.8 * var(--u)); color: var(--value); padding-top: .12em; font-variant-numeric: tabular-nums; }
+.val small { font-size: .62em; color: var(--ink-soft); }
+.val.bump { animation: valBump .45s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes valBump { 35% { transform: scale(1.3); } }
+/* SCORE · LEVEL · WORDS on the cabinet's lit marquee, left of the logo (user 2026-12-16 "로고 왼쪽에 노란색 바탕에 들어가면 어때?"):
+   one row straight on the cream band (band = 0.8 … 60 u across, 4.1 … 10.2 u down at 16:9; the logo starts at ≥ 60 u), no plate */
+#game .stats { position: absolute; top: calc(4.1 * var(--u)); height: calc(6.1 * var(--u)); display: flex; justify-content: center; align-items: center; }
+/* each group centred in the free part of the band beside the logo (logo = 75 u ± 14.7 tu; the sound button starts 19.5 tu from the
+   window's right edge = 50vw + 75 u - 19.5 tu in stage units) — so it fits at 16:9 and at 4:3 alike */
+#game #statsL { left: calc(3.2 * var(--u)); width: calc(71 * var(--u) - 14.7 * var(--tu)); justify-content: flex-start; }   /* (LEVEL at the band's left, its flag on the ITEMS box's left line (4.1 u): user "level은 왼쪽 더 붙여줘") */
+#game #statsR { left: calc(76 * var(--u) + 14.7 * var(--tu)); width: calc(50vw - 34.2 * var(--tu) - 2 * var(--u)); justify-content: flex-end; }   /* (to the right, by the sound button: user "이것도 우측으로 더 붙여주고") */
+#game .stat { flex: none; flex-direction: row; align-items: center; gap: calc(.5 * var(--u)); padding: 0 calc(.9 * var(--u)); }
+#game .stat + .stat { border-top: 0; padding-top: 0; border-left: calc(.3 * var(--u)) solid color-mix(in srgb, var(--label) 35%, transparent); }
+#game .stat .lbl { font-size: calc(2.1 * var(--u)); padding-top: .2em; }
+#game .stat .val { font-size: calc(3.5 * var(--u)); display: inline-grid; place-items: center; box-sizing: border-box; min-width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); padding: .14em calc(1.1 * var(--u)) 0; border-radius: 999px; line-height: 1;
+  background: var(--blk-yellow-lt); }   /* (each number on a round chip, a deeper tone of the band's cream, no line: user 2026-12-16 "숫자에 원 배경", "노란색의 톤앤톤으로 넣어줘. 라인은 빼주고") */
+#game .stat .val small { display: none; }
+/* narrower than 3:2 (iPad-ish): the band beside the logo is shorter — a 5-digit score still fits */
+@media (max-aspect-ratio: 3/2) { #game .stat { padding: 0 calc(.7 * var(--u)); gap: calc(.4 * var(--u)); } #game .stat .lbl { font-size: calc(1.9 * var(--u)); } #game .stat .val { padding-left: calc(.8 * var(--u)); padding-right: calc(.8 * var(--u)); } }   /* (no "/4" goal on the HUD — just the words said: user 2026-12-16 "아니면 빼줘" → picked removing it) */
+.sic { width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); flex: none; margin-right: calc(-.2 * var(--u)); filter: drop-shadow(0 calc(.25 * var(--u)) calc(.3 * var(--u)) var(--shadow-soft)); }   /* (candy-3D icons: user "3d 아이콘으로 볼륨감 있는걸로") */
+/* the game cabinet (user 2026-12-16: "게임화면 지금 기계틀이랑 화면이 안맞잖아"): assets/img/cabinet_game.webp = the wide cabinet made
+   wider (bulb-period strips) and taller (front panel band) by tools/build_game_cabinet.py — 0.069 u a px: 147.7 u wide from 3 u down,
+   the whole bulb marquee on top, the front panel's inside 8.3-141.6 u x 17.6-90.8 u, the deck under it. The game (panels, board,
+   and the word card + SKIP, which live inside #game so they scale with it) is scaled by .92 into that panel (the landscape 12 x 10 board is lower than the old 10 x 16). */
+#gameCab { position: absolute; left: calc(-5.25 * var(--u)); top: calc(.5 * var(--u)); width: calc(160.5 * var(--u));   /* (back to 0.075 u a px: the game was too small inside the 92 % one — user "게임 실행 화면 자체가 너무 작은건 아냐?") */ pointer-events: none; display: none; }
+#app.game-on #gameCab { display: block; }
+/* (no extra scaling any more: the game is laid out straight inside the cabinet's front panel, the board using ~94 % of its height) */   /* (layout 2026-12-16 "ui가 엉망이네 … 블럭 판은 더 키우고 양쪽에 여백": columns 22 | 5 | board 96.4 | 5 | 23 u, then fitted) */
+#frame { position: absolute; left: calc(23.7 * var(--u)); top: calc(18.95 * var(--u)); width: calc(96.4 * var(--u));   /* (16 x 12 between ITEMS and NEXT: user 2026-12-16 picked "16칸, 칸 크기 그대로") */ height: calc(74.4 * var(--u)); border-radius: calc(4.2 * var(--u));
+}
+#board { position: absolute; left: calc(3.4 * var(--u)); top: calc(3.6 * var(--u)); width: calc(89.6 * var(--u)); height: calc(67.2 * var(--u)); border-radius: calc(1.6 * var(--u)); }
+#frame.shake { animation: shake .32s ease-out; }
+@keyframes shake { 25% { transform: translate(calc(-.5 * var(--u)), calc(.4 * var(--u))); } 60% { transform: translate(calc(.4 * var(--u)), 0); } }
+#pops { position: absolute; inset: 0; pointer-events: none; }
+.pop-txt { position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: calc(5.4 * var(--u)); color: var(--white); white-space: nowrap; letter-spacing: .03em;
+  -webkit-text-stroke: calc(.5 * var(--u)) var(--pink); paint-order: stroke fill; text-shadow: 0 calc(.5 * var(--u)) 0 var(--pink); animation: popTxt 1s ease-out both; }
+@keyframes popTxt { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -110%) scale(1); opacity: 0; } }
+#next { left: calc(123.45 * var(--u)); top: calc(24.15 * var(--u));   /* (its tab's top on the top line) */ width: calc(21.9 * var(--u)); height: calc(46 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(1.6 * var(--u)); }
+#next h3 { padding-bottom: calc(.6 * var(--u)); }
+.slot { width: calc(16.4 * var(--u)); height: calc(10.8 * var(--u)); border-radius: calc(2.2 * var(--u)); background: var(--white); }
+.slot canvas { width: 100%; height: 100%; display: block; }
+.slot.in { animation: slotIn .3s ease-out; }
+@keyframes slotIn { from { transform: translateY(calc(2 * var(--u))); opacity: .3; } }
+
+/* touch pads (left: move, right: turn + drop) */
+/* the controller under NEXT: the four jelly buttons in a cross — turn (top), left, right, drop (bottom) */
+#pad { position: absolute; left: calc(122.7 * var(--u)); top: calc(77.95 * var(--u));   /* (its bottom on the board's bottom line) */ width: calc(23.4 * var(--u)); height: calc(15.4 * var(--u));   /* (an inverted T like arrow keys — two rows, not three: user "높이 차지 않게") */ border-radius: 50%;
+  /* (no plate behind them: user 2026-12-16 "버튼의 파란색 박스는 빼줘" — the cross of buttons stands on its own) */ }
+#pad .key { position: absolute; --kb: calc(7.4 * var(--u)); }
+#pad .key[data-k="turn"] { left: calc(8 * var(--u)); top: 0; }
+/* colours (user 2026-12-16 picked C: "회전 핑크 + 이동 파스텔 블루" — the dark blue stood out alone on the pastel screen) */
+#pad .key { --c: var(--blk-blue); --d: var(--blk-blue-dk); }
+#pad .key[data-k="turn"] { --c: var(--pink-2); --d: var(--pink); }
+#pad .key[data-k="left"] { left: 0; top: calc(8 * var(--u)); }
+#pad .key[data-k="right"] { left: calc(16 * var(--u)); top: calc(8 * var(--u)); }
+#pad .key[data-k="drop"] { left: calc(8 * var(--u)); top: calc(8 * var(--u)); }
+/* the pads = the top bar's jelly buttons (user 2026-12-16: "하단에 버튼 스타일들 좀 상단 버튼 스타일처럼"), bigger for small fingers:
+   round, glossy cap, light from below, a darker side, a white spot, a white icon */
+.key { --kb: calc(10 * var(--u)); --c: var(--blue); --d: var(--blue-dk);
+  position: relative; width: var(--kb); height: var(--kb); border-radius: 50%; display: grid; place-items: center;
+  transition: transform .08s, box-shadow .08s;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 46%), linear-gradient(var(--c), var(--d));
+  box-shadow: inset 0 0 calc(.07 * var(--kb)) var(--d), 0 calc(.08 * var(--kb)) calc(.15 * var(--kb)) var(--shadow); }   /* (no darker blue side under them: user 2026-12-16 "파란색 진한 면 그림자는 빼줘") */
+.key::before { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.key svg { width: 54%; height: 54%; fill: none; stroke: var(--white); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(.03 * var(--kb)) 0 var(--d)); }
+/* one colour for all four (user 2026-12-16: "동일한 버튼 컬러로"); icons after the usual falling-block controls: turn = a round
+   arrow round a little T piece (모양 바꾸기), drop = a down chevron, no stem (user: "막대기 뺀 화살표로"), move = chevrons */
+.key svg .fill { fill: var(--white); stroke: none; }
+.key[data-k="turn"] svg { width: 66%; height: 66%; stroke-width: 2.1; }
+.key.down, .key:active { transform: translateY(calc(.04 * var(--kb))) scale(.96); }
+
+/* ── word card ── */
+#card { position: absolute; left: calc(23.7 * var(--u)); top: calc(18.95 * var(--u)); width: calc(96.4 * var(--u)); height: calc(74.4 * var(--u)); display: grid; place-items: center; pointer-events: none; z-index: 20; }
+#card::before { content: ''; position: absolute; inset: 0; border-radius: calc(4.2 * var(--u)); background: rgba(255, 255, 255, .55); opacity: 0; transition: opacity .3s; }
+#card.show::before { opacity: 1; }
+.card-in { position: relative; width: calc(56 * var(--u)); margin-bottom: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(8 * var(--u));   /* (taller, the picture big; the buttons sit on its bottom edge: user "카드 높이 더 키워 … 버튼들은 카드밑에 겹쳐도 돼") */ border-radius: calc(4 * var(--u)); background: linear-gradient(var(--white), var(--cream));
+  /* the phonics games' picture card (Word Gacha / Phonics Run): no coloured ring (user 2026-12-16 "분홍색 라인 빼고 좀더 입체감"),
+     white to a breath of lilac, a light top lip, a soft shade low inside, one card edge and a soft drop shadow */
+  background: linear-gradient(170deg, #ffffff 0%, #fdfbff 70%, #f6f0fb 100%);
+  box-shadow: inset 0 calc(.7 * var(--u)) 0 #ffffff, inset 0 calc(-1 * var(--u)) calc(1.6 * var(--u)) rgba(110, 70, 230, .12),
+    0 calc(1.5 * var(--u)) 0 #d6caf2, 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(20, 20, 80, .3);
+  display: flex; flex-direction: column; align-items: center; gap: calc(1.4 * var(--u));
+  opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s cubic-bezier(.2, 1.5, .4, 1); }
+#card.show .card-in { opacity: 1; transform: none; pointer-events: auto; }
+#card.measure .card-in { transition: none !important; transform: none !important; }
+#card.away .card-in { transition: transform .5s cubic-bezier(.6, -.3, .8, .4), opacity .45s; transform: translate(var(--tx, 0), var(--ty, 0)) scale(.15); opacity: 0; }
+#cardImg { width: calc(40 * var(--u)); height: calc(38 * var(--u)); object-fit: contain; }
+.word { font-weight: 800; font-size: calc(8.4 * var(--u)); line-height: 1; color: var(--ink); letter-spacing: .02em; padding-top: .12em; white-space: nowrap; }   /* (one line: mushroom wrapped after its pink m) */
+.word b { color: var(--pink); display: inline-block; }
+.word b.say, .word.say { animation: say .42s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes say { 40% { transform: translateY(-14%) scale(1.18); } }
+.card-btns { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); display: flex; gap: calc(3 * var(--u)); align-items: center; }   /* (half over the card's bottom edge) */
+/* mic + jump = the same jelly as the controller keys and the items (user 2026-12-16 "버튼 스타일 두개만 다른 버튼 스타일과 다르니까 맞춰줘"):
+   glossy cap, light from below, white spot, soft shadow — no darker side */
+.mic, .jump { --kb: calc(11 * var(--u)); width: var(--kb); height: var(--kb); border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 46%), linear-gradient(var(--c), var(--d));
+  box-shadow: inset 0 0 calc(.07 * var(--kb)) var(--d), 0 calc(.08 * var(--kb)) calc(.15 * var(--kb)) var(--shadow); }
+.mic::after, .jump::after { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.mic svg, .jump svg { width: 56%; height: 56%; fill: none; stroke: var(--white); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(.03 * var(--kb)) 0 var(--d)); }
+.mic svg .fill { fill: var(--white); stroke: none; }
+.mic { --c: var(--pink-2); --d: var(--pink); }
+.mic::before { content: ''; position: absolute; inset: calc(-1.2 * var(--u)); border-radius: 50%; border: calc(.7 * var(--u)) solid var(--pink-2); opacity: 0; transform: scale(calc(.9 + var(--lv, 0) * .35)); transition: transform .08s; }   /* (centred on the whole button, its side included: user "음파 위치가 가운데가 아닌거 같아") */
+.mic.listen::before { opacity: .9; }
+.mic.listen { animation: micPulse 1s ease-in-out infinite; }
+.mic.think { filter: saturate(.5) brightness(1.05); }
+.mic.ok { --c: var(--gold); --d: var(--gold-dk); }
+@keyframes micPulse { 50% { transform: scale(1.06); } }
+/* JUMP (phonics common rule): the jumping child — mint here (the mic is pink, SKIP is lilac: never the same shape+colour) */
+.jump { --c: var(--mint-2); --d: var(--mint-dk); }
+.jump.in { animation: jumpIn .5s cubic-bezier(.2, 1.8, .4, 1); }
+.jump.poke { animation: jumpIn .45s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes jumpIn { 0% { transform: translateY(calc(2 * var(--u))) scale(.5); } 60% { transform: translateY(calc(-1.2 * var(--u))) scale(1.08); } }
+#card .hide { display: none; }
+
+/* ── banner (LEVEL CLEAR!, 2 LINES! …) ── */
+#banner { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 25; pointer-events: none; font-weight: 800; font-size: calc(9 * var(--u)); color: var(--white); white-space: nowrap;
+  -webkit-text-stroke: calc(.9 * var(--u)) var(--pink); paint-order: stroke fill; text-shadow: 0 calc(.8 * var(--u)) 0 var(--blk-pink-dk); opacity: 0; }
+#banner.show { animation: banner 1.6s ease-out both; }
+@keyframes banner { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 28% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -70%); opacity: 0; } }
+
+/* ── result + pause ── */
+#result, #paused { position: absolute; inset: 0; display: grid; place-items: center; z-index: 40; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#result::before, #paused::before { content: ''; position: fixed; inset: -50vmax; background: rgba(120, 90, 130, .28); }
+#result.show, #paused.show { opacity: 1; pointer-events: auto; }
+.res-in { position: relative; width: calc(66 * var(--u)); padding: calc(9 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(2.4 * var(--u)); transform: scale(.6); transition: transform .45s cubic-bezier(.2, 1.5, .4, 1); }
+#result.show .res-in, #paused.show .res-in { transform: none; }
+#result .res-in, #paused .res-in { translate: 0 calc(3.2 * var(--u)); }   /* (a little lower: the ribbon clear of the logo) */
+/* result ribbon = Toy Catch / Phonics Run's (the phonics games' common one): a rounded band with the title, swallowtails with
+   rounded corners behind it, a dark fold under each end of the band */
+.ribbon { position: absolute; top: calc(-6.4 * var(--u)); left: 50%; translate: -50% 0; height: calc(11.4 * var(--u)); white-space: nowrap; z-index: 1;
+  filter: drop-shadow(0 calc(.8 * var(--u)) calc(.9 * var(--u)) rgba(130,20,60,.3)); }
+.rb-tail { position: absolute; top: 0; width: calc(10.8 * var(--u)); height: calc(14.8 * var(--u)); }
+.rb-tail svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rb-tail.l { left: calc(-8.5 * var(--u)); }
+.rb-tail.r { right: calc(-8.5 * var(--u)); transform: scaleX(-1); }
+.rb-band { position: relative; display: grid; place-items: center; height: 100%; padding: calc(.8 * var(--u)) calc(6 * var(--u)) 0; white-space: nowrap;
+  font-weight: 800; font-size: calc(7 * var(--u)); line-height: 1; color: var(--white); letter-spacing: .04em;
+  -webkit-text-stroke: calc(.9 * var(--u)) #b8243f; paint-order: stroke fill; text-shadow: 0 calc(.45 * var(--u)) 0 #8e1240;
+  background: linear-gradient(#ff86b0, #ff5089 55%, #ec3a72);
+  border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.5 * var(--u)) calc(.5 * var(--u));
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.2 * var(--u)) rgba(255,255,255,.4), inset 0 calc(-1.4 * var(--u)) calc(1.4 * var(--u)) rgba(176,22,76,.5); }
+.ribbon.blue { filter: drop-shadow(0 calc(.8 * var(--u)) calc(.9 * var(--u)) rgba(20,60,130,.3)); }
+.ribbon.blue .rb-band { background: linear-gradient(#7cc4fa, #3d98ec 55%, #2678d8); -webkit-text-stroke-color: #1a5fb8; text-shadow: 0 calc(.45 * var(--u)) 0 #0c3780;
+  box-shadow: inset 0 calc(1 * var(--u)) calc(1.2 * var(--u)) rgba(255,255,255,.4), inset 0 calc(-1.4 * var(--u)) calc(1.4 * var(--u)) rgba(20,70,160,.5); }
+.res-in { padding-top: calc(11 * var(--u)) !important; }
+/* result stars = the phonics games' (Phonics Puzzle's clear stars): a chubby candy star, the middle one bigger, the side ones
+   tilted and a little lower, a gentle float; a star not earned = the same star greyed */
+.res-stars { display: flex; gap: calc(.6 * var(--u)); align-items: flex-end; }
+.res-stars i { display: block; width: calc(12.5 * var(--u)); height: calc(12.5 * var(--u)); background: url(../assets/img/result_star.svg) center / contain no-repeat;
+  filter: drop-shadow(0 calc(.7 * var(--u)) calc(.7 * var(--u)) rgba(160,110,20,.28)); transform-origin: 50% 70%; }
+.res-stars i:nth-child(1) { rotate: -14deg; translate: 0 calc(1.8 * var(--u)); }
+.res-stars i:nth-child(2) { width: calc(16.5 * var(--u)); height: calc(16.5 * var(--u)); }
+.res-stars i:nth-child(3) { rotate: 14deg; translate: 0 calc(1.8 * var(--u)); }
+.res-stars i.off { filter: grayscale(1) brightness(1.2) opacity(.45); }
+#result.show .res-stars i:not(.off) { animation: starIn .55s cubic-bezier(.2, 1.8, .4, 1) both, starFloat 2.6s ease-in-out 1.2s infinite; }
+#result.show .res-stars i:nth-child(2):not(.off) { animation-delay: .25s, 1.5s; } #result.show .res-stars i:nth-child(3):not(.off) { animation-delay: .5s, 1.8s; }
+@keyframes starIn { 0% { transform: scale(0) rotate(-60deg); } 100% { transform: none; } }
+@keyframes starFloat { 50% { transform: translateY(calc(-.6 * var(--u))); } }
+#resPics { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(1.4 * var(--u)); max-width: 100%; }
+#resPics figure { margin: 0; width: calc(9.4 * var(--u)); height: calc(9.4 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--white); box-shadow: 0 0 0 calc(.4 * var(--u)) var(--cream-edge); position: relative; display: grid; place-items: center; }
+#resPics figure img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; }
+#resPics figure.ok { box-shadow: 0 0 0 calc(.5 * var(--u)) var(--gold); }
+/* (no star on the tiles: user 2026-12-16 "결과에 이미지위에 별은 빼줘" — the gold ring marks a word said right) */
+.res-score { display: flex; gap: calc(2 * var(--u)); align-items: baseline; }
+.res-btns { display: flex; gap: calc(3 * var(--u)); align-items: center; margin-top: calc(1 * var(--u)); }
+.pill-btn { height: calc(10 * var(--u)); padding: 0 calc(4.6 * var(--u)); border-radius: 999px; display: flex; align-items: center; gap: calc(1.2 * var(--u)); font-weight: 800; font-size: calc(5 * var(--u)); color: var(--white); }
+.pill-btn span { padding-top: .14em; }
+.pill-btn svg { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); fill: none; stroke: var(--white); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pill-btn svg .fill { fill: var(--white); stroke: none; }
+.pill-btn.mint { background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.45) 0 38%, rgba(255,255,255,0) 52%), linear-gradient(var(--mint-2), var(--mint)); box-shadow: 0 calc(.7 * var(--u)) 0 var(--mint-dk), 0 calc(1.2 * var(--u)) calc(1.6 * var(--u)) var(--shadow); text-shadow: 0 calc(.3 * var(--u)) 0 var(--mint-dk); }
+.pill-btn:active { scale: .95; }
+/* Home on the result / pause cards = the game's jelly buttons (user 2026-12-16: "결과화면에 홈버튼도 버튼 스타일 맞춰서"): round, glossy
+   cap, light from below, a darker side, a white spot, a white icon — blue like the controller */
+.round-btn { --kb: calc(10 * var(--u)); --e: calc(.09 * var(--kb)); --c: var(--blue); --d: var(--blue-dk); position: relative; width: var(--kb); height: var(--kb); border-radius: 50%; display: grid; place-items: center;
+  translate: 0 calc(-.5 * var(--e)); transition: translate .08s, box-shadow .08s;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 46%), linear-gradient(var(--c), var(--d));
+  box-shadow: inset 0 0 calc(.07 * var(--kb)) var(--d), 0 var(--e) 0 0 var(--d), 0 calc(var(--e) + .06 * var(--kb)) calc(.15 * var(--kb)) var(--shadow); }
+.round-btn::before { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.round-btn:active { --e: calc(.03 * var(--kb)); translate: 0 calc(.2 * var(--e)); }
+.round-btn svg { width: 54%; height: 54%; fill: none; stroke: var(--white); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(.03 * var(--kb)) 0 var(--d)); }
+
+/* ── SKIP (the first-game demo) + the hint hand ── */
+/* SKIP: bottom centre, hanging on the board frame's lower edge (no cell under it), quiet white pill
+   (user 2026-12-16 "skip 버튼은 중앙에 하단에 넣자. 컬러 너무 화려하지 않게") */
+#btnSkip { position: absolute; left: calc(71.9 * var(--u)); translate: -50% 0; top: calc(91 * var(--u)); z-index: 35; height: calc(6.4 * var(--u)); padding: 0 calc(3.4 * var(--u));
+  border-radius: 999px; display: none; align-items: center; justify-content: center; gap: calc(.7 * var(--u)); border: 0; cursor: pointer;
+  font-weight: 800; font-size: calc(3.2 * var(--u)); color: var(--ink); background: var(--white);
+  box-shadow: 0 calc(.6 * var(--u)) calc(1.4 * var(--u)) var(--shadow-soft); }   /* (no grey rim: user 2026-12-16 "skip 버튼에 회색 선은 빼주고") */
+#btnSkip span { padding-top: .14em; }
+#btnSkip svg { width: calc(3.2 * var(--u)); height: calc(3.2 * var(--u)); fill: none; stroke: var(--ink-soft); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#app.explain #btnSkip { display: flex; animation: jumpIn .5s cubic-bezier(.2, 1.8, .4, 1); }
+#hand { position: absolute; width: calc(9 * var(--u)); z-index: 36; pointer-events: none; opacity: 0; transition: left .45s cubic-bezier(.3, .8, .4, 1), top .45s cubic-bezier(.3, .8, .4, 1), opacity .25s; filter: drop-shadow(0 calc(.6 * var(--u)) calc(.8 * var(--u)) var(--shadow)); }
+#hand.show { opacity: 1; }
+#hand.press { animation: press .7s ease-in-out infinite; }
+#hand.tap { animation: press .32s ease-in-out 1; }
+@keyframes press { 50% { transform: translate(calc(.4 * var(--u)), calc(1.2 * var(--u))) scale(.94); } }
+
+/* panel colour sets to compare on the pink cabinet (user 2026-12-16: "핑크 기계화면에 파란색 판들인데..이질적이지 않아?") */
+:root[data-tone="rose"] { --aq: #f2adc4; --aq-lt: #f9cddb; --aq-dk: #e692b0; --aq-side: #c96f8f; --aq-felt: #fbe0e9; --slot: #fff0f5; --slot-lt: #fff9fb; --slot-line: #f6cfdc;
+  --tray-1: #fbd6e2; --tray-2: #f7c2d4; --tray-3: #f2adc4; --tray-4: #e08fac; --well-1: #f4bfd0; --well-2: #fde2eb; --tray-ink: #fffaf2; --tray-ink-shadow: #c2678a; --well-shade: rgba(150, 50, 90, .3); }
+:root[data-tone="lilac"] { --aq: #c9b9f0; --aq-lt: #e2d8fb; --aq-dk: #ad9ae0; --aq-side: #8771c4; --aq-felt: #ebe4fb; --slot: #f5f1ff; --slot-lt: #fcfaff; --slot-line: #dcd1f6;
+  --tray-1: #e6defc; --tray-2: #d8ccf8; --tray-3: #c9b9f0; --tray-4: #a995dd; --well-1: #ccbef2; --well-2: #ebe4fc; --tray-ink: #fffaf2; --tray-ink-shadow: #7a64b8; --well-shade: rgba(80, 50, 150, .3); }
+:root[data-tone="cream"] { --aq: #fffaf6; --aq-lt: #ffffff; --aq-dk: #f6dce6; --aq-side: #e7b8ca; --aq-felt: #fbeaf0; --slot: #fff4f8; --slot-lt: #fffbfd; --slot-line: #f4d3df;
+  --tray-1: #ffffff; --tray-2: #fffbfd; --tray-3: #fff3f7; --tray-4: #f6d8e3; --well-1: #f9e0ea; --well-2: #fff3f7; --tray-ink: #f07aa3; --tray-ink-shadow: #ffffff; --well-shade: rgba(180, 80, 120, .22); }
+@media (prefers-reduced-motion: reduce) { #logo.float, #btnStart.in { animation: none; opacity: 1; } }
+
+/* HOLD / NEXT trays (Phonics Puzzle's PIECES tray): tab + body one SVG outline lit from the top (#trayFill), a soft drop shadow;
+   the label on the tab in cream with a dark aqua shadow; the blocks in a sunken well */
+#game .panel.tray { background: none; box-shadow: none; }
+.tray-shape { position: absolute; left: 0; top: calc(-5.2 * var(--u)); width: 100%; height: calc(100% + 5.2 * var(--u)); overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.6 * var(--u)) var(--shadow)); }
+.panel h3.tray-tab { position: absolute; left: 0; right: 0; top: calc(-5.2 * var(--u)); height: calc(5.2 * var(--u)); padding: calc(.6 * var(--u)) 0 0; display: grid; place-items: center;
+  font-weight: 800; font-size: calc(3.5 * var(--u)); letter-spacing: .06em; line-height: 1; color: var(--tray-ink); text-shadow: 0 calc(.32 * var(--u)) 0 var(--tray-ink-shadow); }
+.tray-well { position: absolute; left: calc(1.8 * var(--u)); right: calc(1.8 * var(--u)); top: calc(1.8 * var(--u)); bottom: calc(2 * var(--u)); border-radius: calc(2.4 * var(--u));
+  background: linear-gradient(var(--well-1), var(--well-2)); box-shadow: inset 0 calc(.6 * var(--u)) calc(1 * var(--u)) var(--well-shade, rgba(30, 90, 110, .38)), 0 calc(.25 * var(--u)) 0 rgba(255,255,255,.55); }
+#hold .tray-well canvas { position: absolute; inset: calc(.6 * var(--u)); width: calc(100% - 1.2 * var(--u)); height: calc(100% - 1.2 * var(--u)); background: none; border-radius: 0; }
+#next .tray-well { display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+#next .tray-well .slot { width: 92%; height: 30%; background: none; box-shadow: none; }
+.tray-well canvas { filter: drop-shadow(0 calc(.45 * var(--u)) calc(.4 * var(--u)) rgba(30, 90, 110, .3)); }
+/* items (bottom left, under the score): the controller's jelly buttons with a count badge; empty = greyed */
+/* ITEMS = a list box like NEXT on the left (tab + sunken well), rows = jelly icon + count; its bottom on the board's bottom line */
+#items { left: calc(4.1 * var(--u)); top: calc(24.15 * var(--u)); width: calc(17 * var(--u)); height: calc(69.2 * var(--u)); }
+#items h3.tray-tab { font-size: calc(3.2 * var(--u)); }
+#items .tray-well { display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 calc(1.3 * var(--u)); }
+.irow { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; position: relative; }
+.irow .item { --kb: calc(9.2 * var(--u)); border-radius: 28%; }   /* (rounded boxes, not balls: user 2026-12-16 "원 아이콘 말고 라운드박스형") */
+.irow .item svg { width: 66%; height: 66%; }
+.item svg .eye { fill: var(--d); stroke: none; }
+/* every corner of the glyphs rounded (user 2026-12-16 "다들 모서리는 다 둥근 아이콘으로 해"): a round-joined outline in the same colour */
+.irow .item svg .fill, .item-fly .fill { stroke: var(--white); stroke-width: 1.5; stroke-linejoin: round; }
+.irow .item svg .spark, .item-fly .spark { stroke: #ffe36e; stroke-width: .9; stroke-linejoin: round; }
+.item svg .hole { fill: none; stroke: var(--white); stroke-width: 1.2; stroke-dasharray: 1.6 1.2; opacity: .9; }
+/* (no names under them: user 2026-12-16 "아이템 버튼 밑에 명칭 들어간건 빼자" — the icons say it) */
+/* the count = a pink number badge on the button's top right, as before (user 2026-12-16 "버튼 옆에 숫자 넣는건 어색해. 버튼 위에 아까처럼 넘버링") */
+.irow .cnt { position: absolute; left: calc(50% + 2.2 * var(--u)); top: calc(-1 * var(--u)); min-width: calc(4 * var(--u)); height: calc(4 * var(--u)); padding: 0 calc(.8 * var(--u)); border-radius: 999px;
+  display: grid; place-items: center; font-weight: 800; font-size: calc(2.6 * var(--u)); line-height: 1; padding-top: .1em; color: var(--white); font-variant-numeric: tabular-nums;
+  background: linear-gradient(var(--pink-2), var(--pink)); box-shadow: 0 0 0 calc(.4 * var(--u)) var(--white); pointer-events: none; }
+.irow.empty .item { filter: grayscale(.85) brightness(1.08) opacity(.55); }
+.irow.empty .cnt { filter: grayscale(.85) brightness(1.08) opacity(.55); }
+.irow:active .item { translate: 0 calc(.03 * var(--kb)); }
+.irow.got .item { animation: itemGot .6s cubic-bezier(.2, 1.8, .4, 1); }
+.irow.used .item { animation: itemGot .35s ease-out; }
+/* SLOW running: a time bar under the row */
+.irow.active::after { content: ''; position: absolute; left: 0; bottom: calc(-1.1 * var(--u)); height: calc(.7 * var(--u)); width: calc(var(--left, 1) * 100%); border-radius: 999px; background: var(--mint-2); box-shadow: 0 0 calc(.8 * var(--u)) var(--mint-2); }
+.irow.active.empty .item { filter: none; opacity: 1; }   /* (the last SLOW is running: lit, not greyed) */
+.irow.active .item { box-shadow: 0 0 0 calc(.5 * var(--u)) var(--white), 0 0 calc(2 * var(--u)) var(--mint-2); }
+#itemSlow .item { --c: var(--mint-2); --d: var(--mint-dk); }
+#itemBroom .item { --c: var(--gold); --d: var(--gold-dk); }
+#itemBroom .item svg { filter: drop-shadow(0 calc(.03 * var(--kb)) 0 var(--d)) drop-shadow(0 0 calc(.03 * var(--kb)) var(--d)); }   /* (white on gold: a thin dark rim keeps it readable) */
+#itemMono .item { --c: var(--pink-2); --d: var(--pink); }
+.item svg .mk { fill: none; stroke: var(--d); stroke-width: 1.6; }
+.item { --kb: calc(9 * var(--u)); --e: calc(.09 * var(--kb)); --c: #ff9a5c; --d: #e2683a; position: relative; width: var(--kb); height: var(--kb); border-radius: 50%; display: grid; place-items: center;
+  transition: translate .08s, box-shadow .08s, filter .2s;
+  background: radial-gradient(130% 80% at 50% -6%, rgba(255,255,255,.5) 0 40%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 50% 118%, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 46%), linear-gradient(var(--c), var(--d));
+  box-shadow: inset 0 0 calc(.07 * var(--kb)) var(--d), 0 calc(.08 * var(--kb)) calc(.15 * var(--kb)) var(--shadow); }   /* (no darker side under them: user 2026-12-16 "아이템 버튼들 밑에 면 그림자는 빼자" — like the controller keys) */
+#itemSwap .item { --c: #b48cf0; --d: #8a62cf; }
+.item::before { content: ''; position: absolute; left: 21%; top: 16%; width: 15%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.92); rotate: -32deg; pointer-events: none; }
+.item svg { width: 60%; height: 60%; fill: none; stroke: var(--white); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 calc(.03 * var(--kb)) 0 var(--d)); }
+.item svg .fill { fill: var(--white); stroke: none; }
+.item svg .spark { fill: #ffe36e; stroke: none; }
+.item svg .shine { fill: var(--d); stroke: none; opacity: .5; }
+@keyframes itemGot { 40% { transform: scale(1.25) rotate(-8deg); } }
+.item-fly { position: absolute; z-index: 30; pointer-events: none; fill: none; stroke: var(--white); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  background: linear-gradient(var(--c, #ff9a5c), var(--d, #e2683a)); border-radius: 28%; padding: 1.2%; box-shadow: 0 0 calc(2 * var(--u)) rgba(255,190,90,.8); }
+.item-fly .mk, .item-fly .eye { stroke: var(--d); fill: none; } .item-fly .eye { fill: var(--d); stroke: none; } .item-fly .spark { fill: #ffe36e; stroke: none; } .item-fly .shine { fill: var(--d); stroke: none; opacity: .5; } .item-fly .hole { fill: none; stroke-dasharray: 1.6 1.2; stroke-width: 1.2; }
+.item-fly .fill { fill: var(--white); stroke: none; }
+/* the board frame with volume, like the NEXT tray (user 2026-12-16: "테트리스 블럭 틀도 볼륨감 좀 줘야하지 않아?"): lit from the top
+   (the tray's gradient), a light lip on its top edge and a soft shade low inside, a soft drop shadow (no dark side — that was
+   taken out on request); the grid sits sunk into it (an inner shadow laid over the grid's edge) */
+#game #frame { background: linear-gradient(var(--tray-1), var(--tray-2) 10%, var(--tray-3) 45%, var(--tray-4));
+  box-shadow: inset 0 calc(.5 * var(--u)) calc(.6 * var(--u)) rgba(255,255,255,.6), inset 0 calc(-.7 * var(--u)) calc(1.2 * var(--u)) rgba(40,110,130,.25),
+    0 calc(1.2 * var(--u)) calc(2.4 * var(--u)) var(--shadow); }
+#frame::after { content: ''; position: absolute; left: calc(2.5 * var(--u)); top: calc(2.7 * var(--u)); width: calc(91.4 * var(--u)); height: calc(69 * var(--u));
+  border-radius: calc(2.4 * var(--u)); pointer-events: none;
+  box-shadow: inset 0 calc(.7 * var(--u)) calc(1.1 * var(--u)) var(--well-shade, rgba(30, 90, 110, .38)), inset 0 calc(-.25 * var(--u)) calc(.3 * var(--u)) rgba(255,255,255,.6); }
