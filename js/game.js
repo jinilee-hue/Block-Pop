@@ -793,6 +793,10 @@
     if (Q.has('log')) console.log('heard', v, window.STT && STT.last);
     return v;
   }
+  // lenient like Eye Catch: anything but a clearly different word is right (user 2026-12-17 "level4는 음성 발화했는데 통과가
+  // 안되는데" → "판정 엄격하게 하지마"; at the kit's 0.5 the pack's own "mail" and "match" failed). The word's first sound and a
+  // vowel are still needed, so a hum or silence never passes.
+  if (window.PhonicsAPI) { PhonicsAPI.okMax = 1.0; PhonicsAPI.wrongGap = 1.3; }
   /** phonics-api first (key on this device) and its verdict is final; the on-device whisper only when the server can't */
   async function judgeSpeech(pcm16k, target) {
     const rv = L().words.map(x => x.w).filter(x => x !== target);

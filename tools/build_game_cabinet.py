@@ -35,7 +35,10 @@ px = np.asarray(out).astype(np.float32) / 255
 rgb = px[..., :3]
 mx, mn = rgb.max(-1), rgb.min(-1)
 v = mx; s_ = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-X0, Y0, X1, Y1, R = 96, 190, out.width - 96, 720 + dy + 2, 30
+# (inset 4 px inside the recess's dark rim line — x 95 / W-96, y 190 / 720 — so the pink rim stays round the screen and it
+# reads as set INTO the frame; recolouring the rim too made the screen look bigger than the frame: user 2026-12-17
+# "파란색 화면이 분홍색 틀보다 크게 삐져나간듯해")
+X0, Y0, X1, Y1, R = 99, 193, out.width - 100, 720 + dy - 3, 27
 yy, xx = np.mgrid[0:out.height, 0:out.width].astype(np.float32)
 qx = np.maximum(np.maximum(X0 + R - xx, xx - (X1 - R)), 0); qy = np.maximum(np.maximum(Y0 + R - yy, yy - (Y1 - R)), 0)
 inside = (xx >= X0) & (xx <= X1) & (yy >= Y0) & (yy <= Y1)
