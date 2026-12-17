@@ -103,7 +103,7 @@
     return P;
   }
   const CABD = window.BP_CABINET || { w: 738, h: 1334, screen: [.194, .199, .806, .457] };
-  const LOGO_TOP_U = 6.5, LOGO_W_U = 78;          // (= css #logo top / width)
+  const LOGO_TOP_U = 4.4, LOGO_W_U = 78;          // (= css #logo top / width)
   const CV_W = 86, CV_H = 126, CV_C = CV_W / 2;   // the canvas in u (#titleBlocks; 72 → 86 wide for the bigger cabinet)
   const CAB = (() => {
     const h = 144, w = h * CABD.w / CABD.h, x0 = (CV_W - w) / 2, y0 = 4, f = CABD.screen;   // (120 → 144 tall: user 2026-12-17 "인트로에 기계는 좀더 키워줘"; top 14 → 8 → 4 (at 1 the joystick ball ran under START): "기계가 위로 더 올라가야겠다 위에 여백이 너무 많은데")
