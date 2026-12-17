@@ -19,6 +19,9 @@
   const cache = new Map();
   // the light pillow in the middle of a cube (user 2026-12-16: "가운데 박스 흰색 투명도 조금 낮추면 블럭이 좀더 진해보일까?"): 1 → 0.45 → 0.25
   const PILLOW = 0.25;   // (0.45 → 0.25: user "25%로 더 낮춰줘")
+  // corner radius of an empty board slot (x cell); the 2x2 picture block uses the same, so the slots under it never peek out
+  // at its corners (user 2026-12-17 "이미지 카드 라운드와 실제 블럭영역의 라운드가 안맞는데 실제 블럭영역에 맞게"; it was 0.42)
+  const SLOT_R = 0.18;
 
   function rr(g, x, y, w, h, r) {
     g.beginPath();
@@ -103,15 +106,15 @@
   }
   /** the 2x2 picture block: a cream cushion with a candy rim and the word's picture on it */
   function picture(g, x, y, s, img, t = 0, alpha = 1) {
-    const S = s * 2, P = PAL.pic, m = s * 0.06, w = S - 2 * m, r = s * 0.42;
+    const S = s * 2, P = PAL.pic, m = s * 0.06, w = S - 2 * m, r = s * SLOT_R;
     g.save(); g.globalAlpha = alpha;
     // (no pink lip under it any more: user 2026-12-16 "이미지 블럭 밑에 핑크 면 그림자 빼줘")
     const gr = g.createLinearGradient(0, y + m, 0, y + m + w);
     gr.addColorStop(0, P.lt); gr.addColorStop(1, P.base);
     g.fillStyle = gr; rr(g, x + m, y + m, w, w, r); g.fill();
-    // inner white card
+    // inner white card (a touch less round than the block round it)
     const pad = s * 0.2;
-    g.fillStyle = GLOSS; rr(g, x + m + pad, y + m + pad, w - 2 * pad, w - 2 * pad, r * 0.6); g.fill();
+    g.fillStyle = GLOSS; rr(g, x + m + pad, y + m + pad, w - 2 * pad, w - 2 * pad, r * 0.7); g.fill();
     if (img && img.complete && img.naturalWidth) {
       const box = w - 2 * pad - s * 0.16, k = Math.min(box / img.naturalWidth, box / img.naturalHeight);
       const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
@@ -162,8 +165,8 @@
       const px = x + c * s, py = y + r * s, m = s * 0.06;
       const gr = g.createLinearGradient(0, py, 0, py + s);
       gr.addColorStop(0, SLOT_LT); gr.addColorStop(1, SLOT);
-      g.fillStyle = gr; rr(g, px + m, py + m, s - 2 * m, s - 2 * m, s * 0.18); g.fill();
+      g.fillStyle = gr; rr(g, px + m, py + m, s - 2 * m, s - 2 * m, s * SLOT_R); g.fill();
     }
   }
-  window.Blocks = { cell, picture, piece, grid, rr, star, PAL, outline, group, groups, bomb };
+  window.Blocks = { cell, picture, piece, grid, rr, star, PAL, outline, group, groups, bomb, SLOT_R };
 })();

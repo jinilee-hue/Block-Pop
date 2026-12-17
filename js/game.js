@@ -634,8 +634,11 @@
   }
   function drawGhostPic(g, x, y, s) {
     const P = Blocks.PAL.pic;
-    g.save(); g.globalAlpha = 0.55; g.fillStyle = P.lt; Blocks.rr(g, x + s * .12, y + s * .12, s * 1.76, s * 1.76, s * .4); g.fill();
-    g.globalAlpha = 1; g.strokeStyle = P.dk; g.lineWidth = s * .08; g.setLineDash([s * .18, s * .12]); g.stroke(); g.restore();
+    // the picture block's own outline (inset .06, corner = slot corner), the dashed line just inside its edge, so the block
+    // lands exactly on it (user 2026-12-17 "점선도 맞추고"; was inset .12 with corner .4)
+    const lw = s * .08, k = s * .06 + lw / 2, r = s * Blocks.SLOT_R - lw / 2;
+    g.save(); g.globalAlpha = 0.55; g.fillStyle = P.lt; Blocks.rr(g, x + k, y + k, s * 2 - 2 * k, s * 2 - 2 * k, r); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = P.dk; g.lineWidth = lw; g.setLineDash([s * .18, s * .12]); g.stroke(); g.restore();
   }
   // effects
   function lineFx(rows) {

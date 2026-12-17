@@ -27,6 +27,8 @@
   --fx-pink: #ff8fb8; --fx-yellow: #ffd84f; --fx-cyan: #7fd9ff; --fx-green: #8be3a8; --fx-orange: #ffb27a; --fx-purple: #bf9bff;
   --puff-lt: #fbfaff; --puff-shade: #e4def0;   /* the intro video's cotton-cloud puffs */
   --fx-gold: #ffe27a; --fx-white: #fffbe8; --spark-core: #fffbe0; --spark-soft: #ffe58a; --spark-amber: #ffc94d;
+  /* word card: white to a breath of pink, pink edge (user 2026-12-17 "카드 틀이 보라 빛 … 전체적으로 핑크로"; was lilac) */
+  --card-lo: #fff6f9; --card-end: #ffeaf1; --card-edge: #ffc4d8; --card-shade: rgba(255, 111, 160, .14); --card-drop: rgba(150, 60, 100, .28);
   --c1: #f37ea0; --c2: #f4c64a; --c3: #4fc9a9; --c4: #64aee8; --c5: #a98ce9; --c6: #f59a74;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -221,10 +223,10 @@ svg { display: block; }
 #card.show::before { opacity: 1; }
 .card-in { position: relative; width: calc(56 * var(--u)); margin-bottom: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(8 * var(--u));   /* (taller, the picture big; the buttons sit on its bottom edge: user "카드 높이 더 키워 … 버튼들은 카드밑에 겹쳐도 돼") */ border-radius: calc(4 * var(--u)); background: linear-gradient(var(--white), var(--cream));
   /* the phonics games' picture card (Word Gacha / Phonics Run): no coloured ring (user 2026-12-16 "분홍색 라인 빼고 좀더 입체감"),
-     white to a breath of lilac, a light top lip, a soft shade low inside, one card edge and a soft drop shadow */
-  background: linear-gradient(170deg, #ffffff 0%, #fdfbff 70%, #f6f0fb 100%);
-  box-shadow: inset 0 calc(.7 * var(--u)) 0 #ffffff, inset 0 calc(-1 * var(--u)) calc(1.6 * var(--u)) rgba(110, 70, 230, .12),
-    0 calc(1.5 * var(--u)) 0 #d6caf2, 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(20, 20, 80, .3);
+     white to a breath of pink, a light top lip, a soft shade low inside, one card edge and a soft drop shadow */
+  background: linear-gradient(170deg, var(--white) 0%, var(--card-lo) 70%, var(--card-end) 100%);
+  box-shadow: inset 0 calc(.7 * var(--u)) 0 var(--white), inset 0 calc(-1 * var(--u)) calc(1.6 * var(--u)) var(--card-shade),
+    0 calc(1.5 * var(--u)) 0 var(--card-edge), 0 calc(3 * var(--u)) calc(5 * var(--u)) var(--card-drop);
   display: flex; flex-direction: column; align-items: center; gap: calc(1.4 * var(--u));
   opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s cubic-bezier(.2, 1.5, .4, 1); }
 #card.show .card-in { opacity: 1; transform: none; pointer-events: auto; }
