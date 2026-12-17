@@ -75,25 +75,6 @@
   const levelNo = () => (G.lesson - 1) * STEPS.length + G.step + 1;
 
   // ── title ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  const WALL = ['uyomppo', 'ugoopbo', 'ugggbbo', 'ppmuuyo', 'ppmmuyy'];
-  const WC = { p: 'pink', y: 'yellow', m: 'mint', b: 'blue', u: 'purple', o: 'peach', g: 'green' };
-  // the wall's pieces: same-colour cells that touch are one piece (drawn joined, dropping in together)
-  const WALL_PIECES = (() => {
-    const seen = new Set(), out = [];
-    WALL.forEach((row, r) => [...row].forEach((ch, c) => {
-      if (!WC[ch] || seen.has(r + ',' + c)) return;
-      const cells = [], st = [[c, r]]; seen.add(r + ',' + c);
-      while (st.length) {
-        const [x, y] = st.pop(); cells.push([x, y]);
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
-          const X = x + dx, Y = y + dy;
-          if (WALL[Y] && WALL[Y][X] === ch && !seen.has(Y + ',' + X)) { seen.add(Y + ',' + X); st.push([X, Y]); }
-        });
-      }
-      out.push({ c: WC[ch], cells, bottom: Math.max(...cells.map(q => q[1])), left: Math.min(...cells.map(q => q[0])) });
-    }));
-    return out;
-  })();
   function fitCanvas(cv) {
     const r = cv.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
@@ -122,10 +103,12 @@
     return P;
   }
   const CABD = window.BP_CABINET || { w: 738, h: 1334, screen: [.194, .199, .806, .457] };
-  const LOGO_TOP_U = 5.6, LOGO_W_U = 78;          // (= css #logo top / width)
-  const CV_W = 72, CV_H = 126, CV_C = CV_W / 2;   // the canvas in u (#titleBlocks)
+  const LOGO_TOP_U = 6.5, LOGO_W_U = 78;          // (= css #logo top / width)
+  const CV_W = 86, CV_H = 126, CV_C = CV_W / 2;   // the canvas in u (#titleBlocks; 72 → 86 wide for the bigger cabinet)
   const CAB = (() => {
-    const h = 120, w = h * CABD.w / CABD.h, x0 = (CV_W - w) / 2, y0 = 3, f = CABD.screen;   // (bigger again, cut at the bottom: user "더 키워서 … 밑에 잘려도 돼", "더 키우면 안돼?"; the logo's foot overlaps the bezel's top)
+    const h = 144, w = h * CABD.w / CABD.h, x0 = (CV_W - w) / 2, y0 = 4, f = CABD.screen;   // (120 → 144 tall: user 2026-12-17 "인트로에 기계는 좀더 키워줘"; top 14 → 8 → 4 (at 1 the joystick ball ran under START): "기계가 위로 더 올라가야겠다 위에 여백이 너무 많은데")
+      // (y0 3 → 14: the screen lower, more of it under the START that now sits right under the logo — user 2026-12-17 "게임 화면은 좀더 내려도 되겠다")
+      // (bigger again, cut at the bottom: user "더 키워서 … 밑에 잘려도 돼", "더 키우면 안돼?"; the logo's foot overlaps the bezel's top)
     return { x0, x1: x0 + w, y0, w, h, foot: y0 + h, scr: [x0 + f[0] * w, y0 + f[1] * h, x0 + f[2] * w, y0 + f[3] * h] };
   })();
   function drawCabinet(g, U) {
@@ -173,89 +156,39 @@
     const sg = I.scv.getContext('2d');
     sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, I.scv.width, I.scv.height);
     sg.setTransform(1, 0, 0, 1, -SR.x, -SR.y);
-    // the game screen in miniature (user 2026-12-16: "인트로도 게임화면 넣어줘"): the aqua screen, the ITEMS list box on the left,
-    // the 16 x 12 board (the wall drops in on its bottom rows), the NEXT tray + the controller on the right — as in the game
-    // (the score is on the game cabinet's marquee, not on the screen)
-    const BC = Tetris.COLS, BR = Tetris.ROWS, cols = WALL[0].length, rows = WALL.length;
-    // fitted to the part of the glass the logo leaves open (user "게임화면 제대로 맞게 넣어줘"): side columns .15 of the width,
-    // the board as big as that space allows, everything centred in the open part
-    // (the logo's bottom from its CSS box — top LOGO_TOP_U, 66 u wide, 1400 x 679 — minus the canvas's top 4 u: steady while it floats)
-    const openTop = SR.y;   // (the whole glass — the logo may overlap its top: user "게임 화면까지 내리지말고 로고랑 겹쳐져도돼")
-    const VA = { x: SR.x, y: openTop, w: SR.w, h: SR.y + SR.h - openTop };
-    const m = VA.w * .055, colW = VA.w * .14, lcolW = colW * 17 / 21.9, gap = VA.w * .02, fp = VA.w * .015;   // (margin clear of the glass's rounded edge)
-    const s = Math.min((VA.w - 2 * m - lcolW - colW - 2 * gap - 2 * fp) / BC, (VA.h - 2 * m - 2 * fp) / BR);
-    const fw = BC * s + fp * 2, fh = BR * s + fp * 2, fx0 = VA.x + (VA.w - fw - 2 * gap - colW - lcolW) / 2 + lcolW + gap, fy0 = VA.y + (VA.h - fh) / 2;
-    const gx0 = fx0 + fp, gy0 = fy0 + fp;
-    const x0 = gx0 + Math.floor((BC - cols) / 2) * s, y0 = gy0 + (BR - rows) * s;
+    // the screen = a CLOSE-UP of the board playing by itself (js/attract.js; user 2026-12-17 "인트로에 게임화면을 클로즈업해서
+    // 블럭이 내려오는거를 자연스러운 모션으로 만들어줘" — it was the whole game screen in miniature with a wall dropped in once):
+    // 10 columns across the glass, the bottom row just above its lower edge, the rows above run up behind the logo (pieces
+    // drop in from under it), slots up to the glass's top
+    const AW = 10, s = SR.w * .88 / AW, AH = Math.max(6, Math.floor((SR.h - s * .6) / s));   // (.88 wide, .6 cell up: clear of the glass's round corners)
+    const x0 = SR.x + (SR.w - AW * s) / 2, y0 = SR.y + SR.h - s * .6 - AH * s;
     {
     const g = sg;
     const css = getComputedStyle(document.documentElement), cv_ = n => css.getPropertyValue(n).trim();
     g.fillStyle = cv_('--aq-lt'); g.fillRect(SR.x, SR.y, SR.w, SR.h);
-    const plate = (x, y, w, h, r) => { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, cv_('--tray-1')); gr.addColorStop(.45, cv_('--tray-3')); gr.addColorStop(1, cv_('--tray-4')); g.fillStyle = gr; Blocks.rr(g, x, y, w, h, r); g.fill(); };
-    // board frame + grid
-    plate(fx0, fy0, fw, fh, s * .7);
-    if (!I.gridCv || I.gridCv.width !== Math.round(BC * s)) { I.gridCv = document.createElement('canvas'); I.gridCv.width = Math.round(BC * s); I.gridCv.height = Math.round(BR * s); Blocks.grid(I.gridCv.getContext('2d'), 0, 0, BC, BR, s); }
-    g.drawImage(I.gridCv, gx0, gy0);
-    const ly = fy0, ball = (x, y, r, c1, c2) => { const gr = g.createRadialGradient(x - r * .3, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    // NEXT tray + controller (right)
-    const rx = fx0 + fw + gap, rw = colW;
-    const nh = fh * .69;   // (the game's NEXT: 51.2 of the column's 74.4 u)
-    plate(rx, ly, rw, nh, s * .6);
-    g.fillStyle = cv_('--tray-ink'); g.font = `800 ${(s * .7).toFixed(1)}px 'Baloo 2', sans-serif`; g.fillText('NEXT', rx + rw / 2, ly + s * .75);
-    g.fillStyle = cv_('--well-2'); Blocks.rr(g, rx + rw * .12, ly + s * 1.5, rw * .76, nh - s * 2, s * .45); g.fill();
-    [['T', .34], ['O', .6], ['L', .84]].forEach(([tp, f]) => Blocks.piece(g, tp, rx + rw / 2, ly + nh * f, s * .5));
-    const bl = (x, y) => ball(x, y, s * .62, cv_('--blk-blue-lt'), cv_('--blk-blue-dk')), cx = rx + rw / 2, cy0 = fy0 + fh - s * 2;
-    ball(cx, cy0, s * .62, cv_('--pink-2'), cv_('--pink'));   // (turn = pink, as in the game)
-    bl(cx - s * 1.35, cy0 + s * 1.3); bl(cx, cy0 + s * 1.3); bl(cx + s * 1.35, cy0 + s * 1.3);
-    // ITEMS list box (left): tab + well, five jelly icons down it with their counts
-    const lx = fx0 - gap - lcolW, lw = lcolW, ih = fh - s * .9, iy0 = ly + s * .9;
-    plate(lx, iy0, lw, ih, s * .6);
-    g.fillStyle = cv_('--tray-ink'); g.font = `800 ${(s * .55).toFixed(1)}px 'Baloo 2', sans-serif`; g.fillText('ITEMS', lx + lw / 2, iy0 + s * .7);
-    g.fillStyle = cv_('--well-2'); Blocks.rr(g, lx + lw * .12, iy0 + s * 1.4, lw * .76, ih - s * 1.9, s * .45); g.fill();
-    const IC = [['#ffbe8a', '#e2683a', 2], ['#d4b8fa', '#8a62cf', 1], [cv_('--mint-2'), cv_('--mint-dk'), 1], [cv_('--gold'), cv_('--gold-dk'), 0], [cv_('--pink-2'), cv_('--pink'), 0]];
-    IC.forEach(([c1, c2, n], i) => {
-      const yy = iy0 + s * 1.4 + (ih - s * 1.9) * (i + .5) / IC.length;
-      const br = Math.min(s * .62, lw * .22), bx = lx + lw / 2, by = yy;
-      { const gr = g.createLinearGradient(0, by - br, 0, by + br); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; Blocks.rr(g, bx - br, by - br, br * 2, br * 2, br * .56); g.fill(); }
-      if (n) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(bx + br * .8, by - br * .75, s * .26, 0, Math.PI * 2); g.fill(); g.fillStyle = cv_('--pink'); g.beginPath(); g.arc(bx + br * .8, by - br * .75, s * .2, 0, Math.PI * 2); g.fill(); }
-    });
-    g.save(); g.beginPath(); g.rect(gx0, gy0, BC * s, BR * s); g.clip();   // (pieces fall inside the mini board only)
-    WALL_PIECES.forEach((pc, i) => {
-      const p = (T - INTRO.wall - (rows - 1 - pc.bottom) * INTRO.row - pc.left * 24) / INTRO.fall;
-      if (p <= 0) return;
-      const top = Math.min(...pc.cells.map(q => q[1]));
-      let dy = 0;
-      if (p < 1) dy = -(1 - p * p) * ((top + 1.5) * s + (y0 - scr.sy0 * U));
-      else { const q = (p - 1) * INTRO.fall / 140; if (q < 1) dy = -Math.sin(q * Math.PI) * s * 0.12; }
-      Blocks.group(g, pc.cells, s, pc.c, x0, y0 + dy);
-      if (p >= 1 && !I.landed.has(i)) {
-        I.landed.add(i);
-        if (!FAST) {
-          const bx = pc.cells.filter(q => q[1] === pc.bottom).map(q => q[0]);
-          FX.dust(sx(x0 + (Math.min(...bx) + (Math.max(...bx) + 1)) * s / 2), sy(y0 + (pc.bottom + 1) * s), k * 0.6, 2);
-          if (i % 2 === 0) S.sfx('lock');
-        }
-      }
-    });
-    g.restore();
-    // the bottom row flashes and bursts
-    const fl = (T - INTRO.flash) / 420;
-    if (fl > 0 && fl < 1) { g.fillStyle = `rgba(255,255,255,${(0.85 * Math.sin(fl * Math.PI)).toFixed(3)})`; Blocks.rr(g, x0, y0 + (rows - 1) * s, cols * s, s, s * 0.2); g.fill(); }
-    if (once('flash', INTRO.flash + 80)) { FX.lineBurst(sx(x0), sx(x0 + cols * s), sy(y0 + (rows - 0.5) * s), k); S.sfx('line', 1); }
-    // three pieces pop in over the wall and bob
-    const FL = [{ t: 'T', c: 'pink', x: .27, y: .2, r: .3, ph: 0 }, { t: 'J', c: 'blue', x: .5, y: .15, r: -.2, ph: 1.6 }, { t: 'Z', c: 'purple', x: .73, y: .21, r: .45, ph: 3.1 }];
-    FL.forEach((f, i) => {
-      const p = Math.min(1, (T - INTRO.float - i * 130) / 380);
-      if (p <= 0) return;
-      const sc = p < 1 ? 1 + 1.7 * Math.pow(p - 1, 3) + 0.7 * Math.pow(p - 1, 2) : 1;
-      const fx = gx0 + BC * s * (.25 + f.x * .5), fy = gy0 + BR * s * (f.y * 1.25);
-      if (once('float' + i, INTRO.float + i * 130)) FX.dust(sx(fx), sy(fy), k * 0.6, 3);
-      const bob = Math.sin(t / 700 + f.ph) * s * 0.25, rot = f.r + Math.sin(t / 900 + f.ph) * 0.06, ss = s * 0.95;
-      g.save(); g.translate(fx, fy + bob); g.rotate(rot); g.scale(sc, sc);
-      Blocks.group(g, Tetris.SHAPES[f.t][0], ss, f.c, -1.5 * ss, -1 * ss);
-      g.restore();
-    });
+    const extra = Math.max(0, Math.ceil((y0 - SR.y) / s));
+    if (!I.gridCv || I.gridCv.width !== Math.round(AW * s) || I.gridRows !== AH + extra) {
+      I.gridRows = AH + extra; I.gridCv = document.createElement('canvas'); I.gridCv.width = Math.round(AW * s); I.gridCv.height = Math.round((AH + extra) * s);
+      Blocks.grid(I.gridCv.getContext('2d'), 0, 0, AW, AH + extra, s);
+    }
+    g.drawImage(I.gridCv, x0, y0 - extra * s);
+    if (T >= INTRO.wall) {
+      if (!I.att) I.att = Attract.create(AW, AH);
+      const loud = T < INTRO.idle + 5000 && !FAST;   // (its sounds only while the intro plays; the loop after that is silent)
+      Attract.draw(g, I.att, t, x0, y0, s, {
+        land: (cells, geo) => {
+          if (FAST) return;
+          const xs = cells.map(q => q[0]), yb = Math.max(...cells.map(q => q[1]));
+          FX.dust(sx(geo.x0 + (Math.min(...xs) + Math.max(...xs) + 1) * geo.s / 2), sy(geo.y0 + (yb + 1) * geo.s), k * 0.6, 2);
+          if (loud) S.sfx('lock');
+        },
+        clear: (rows, geo) => {
+          if (FAST) return;
+          rows.forEach(r => FX.lineBurst(sx(geo.x0), sx(geo.x0 + AW * geo.s), sy(geo.y0 + (r + .5) * geo.s), k));
+          if (loud) S.sfx('line', 1);
+        },
+      });
+    }
     // (no inner shadow / vignette any more: they read as a black empty band round the screen — user "상하좌우 아직도 검은색 빈 영역";
     // the screen now fills the glass up to the grey bezel; only the glare stays)
     const gl = g.createLinearGradient(SR.x, SR.y, SR.x + SR.w * .7, SR.y + SR.h * .8);

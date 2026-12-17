@@ -103,7 +103,7 @@ svg { display: block; }
 #app:not(.game-on) #game { display: none; }
 
 /* ── title ── */
-#logo { position: absolute; left: 50%; top: calc(5.6 * var(--u)); width: calc(78 * var(--u)); z-index: 2;   /* (66 → 78 u wide round the same middle: user "로고 크기 좀더 키워줘") */   /* (1.5 → 4.5 → 8.5 u: user "인트로 로고 좀더 내려줘", "더 내려") */ transform: translateX(-50%); filter: drop-shadow(0 calc(.8 * var(--u)) calc(1.2 * var(--u)) var(--shadow)); }
+#logo { position: absolute; left: 50%; top: calc(6.5 * var(--u));   /* (logo + START near the middle: user 2026-12-17 "로고랑 버튼 같이 화면의 가운데 정렬" (23 u) → "위로 조금만 올려줘" (20 u) → logo only "30px 더올려" twice (13.8 u) → "50px 더 올리고" (8.6 u) → "20px만 더" (6.5 u; at 965 high 10 px ≈ 1.04 u); was 5.6 u) */ width: calc(78 * var(--u)); z-index: 2;   /* (66 → 78 u wide round the same middle: user "로고 크기 좀더 키워줘") */   /* (1.5 → 4.5 → 8.5 u: user "인트로 로고 좀더 내려줘", "더 내려") */ transform: translateX(-50%); filter: drop-shadow(0 calc(.8 * var(--u)) calc(1.2 * var(--u)) var(--shadow)); }
 #logo.wait { opacity: 0; transform: translateX(-50%) scale(.2); }
 #logo.pop { animation: logoPop .7s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes logoPop { 0% { transform: translateX(-50%) scale(.2); opacity: 0; } 35% { opacity: 1; } 60% { transform: translateX(-50%) scale(1.12); } 80% { transform: translateX(-50%) scale(.97); } 100% { transform: translateX(-50%) scale(1); } }
@@ -112,8 +112,8 @@ svg { display: block; }
 @keyframes logoDrop { 0% { transform: translate(-50%, -60%) scale(.7); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, 0) scale(1); } }
 @keyframes logoFloat { 0%, 100% { transform: translate(-50%, 0) rotate(-.6deg); } 50% { transform: translate(-50%, calc(-1.1 * var(--u))) rotate(.6deg); } }
 @keyframes logoLeave { to { transform: translate(-50%, -40%) scale(.85); opacity: 0; } }
-#titleBlocks { position: absolute; left: calc(39 * var(--u)); top: calc(4 * var(--u)); width: calc(72 * var(--u)); height: calc(126 * var(--u)); }
-#btnStart { position: absolute; left: 50%; top: calc(82 * var(--u)); z-index: 2; width: calc(40 * var(--u)); transform: translateX(-50%); border-radius: 999px; line-height: 0; }
+#titleBlocks { position: absolute; left: calc(32 * var(--u)); top: calc(4 * var(--u)); width: calc(86 * var(--u)); height: calc(126 * var(--u)); }
+#btnStart { position: absolute; left: 50%; top: calc(74 * var(--u));   /* (60.3 → 65.5 → 74 u, under the screen so the close-up board shows whole: user 2026-12-17 "스타트 버튼은 밑으로 50px 내려줘" → "밑으로 더 내려도돼") */   /* (right under the logo — user 2026-12-17 "스타트 버튼은 로고 밑으로 여백 많이 주지말고" → "사이 조금만 여백 더줘": 3 u under its visible bottom 60.3 u; was 82 u on the cabinet base) */ z-index: 2; width: calc(40 * var(--u)); transform: translateX(-50%); border-radius: 999px; line-height: 0; }
 #btnStart img { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(.8 * var(--u)) calc(1 * var(--u)) var(--shadow)); pointer-events: none; }
 #btnStart:not(.in) { opacity: 0; transform: translateX(-50%) scale(.3); pointer-events: none; }
 #btnStart.in { animation: startIn .55s cubic-bezier(.2, 1.6, .4, 1) both, startPulse 1.6s ease-in-out .7s infinite; }
